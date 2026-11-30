@@ -1,3 +1,4 @@
+import { useSpringTilt } from "../../hooks/useSpringTilt";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Camera, Lock, Pencil } from "lucide-react";
 import type { EcoSummary } from "@apetite/shared";
@@ -245,8 +246,10 @@ function Footer({ userId }: { userId: string | undefined }) {
 /** «Пропуск спасателя еды»: фото, имя и уровень — на лицевой части, цифры, данные и штрих-код — на корешке за линией отрыва. */
 export function PassCard({ eco }: { eco: EcoSummary | null }) {
   const { user } = useAuth();
+  const ref = useRef<HTMLElement>(null);
+  useSpringTilt(ref, { max: 3.5, lift: -2 });
   return (
-    <article className="pass" aria-label="Пропуск спасателя еды">
+    <article ref={ref} className="pass" aria-label="Пропуск спасателя еды">
       <Hero eco={eco} />
       <div className="pass-stub">
         <div className="pass-stats">

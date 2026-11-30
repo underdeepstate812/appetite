@@ -1,9 +1,10 @@
-import { memo, type CSSProperties } from "react";
+import { memo, useRef, type CSSProperties } from "react";
 import { Clock } from "lucide-react";
 import { getOfferUrgencyRatio, getTimeLeft, heatColor, type NearbyOffer } from "@apetite/shared";
 import { OfferPhoto } from "./OfferPhoto";
 import { FireIcon } from "./FireIcon";
 import { formatDistance, formatRub, formatTimeLeft } from "../utils/format";
+import { useSpringTilt } from "../hooks/useSpringTilt";
 import { isHotOffer } from "../utils/offers";
 
 interface ShowcaseCardProps {
@@ -21,6 +22,8 @@ interface ShowcaseCardProps {
  * Нижняя «полоска жара» — тот же сигнал, что цвет метки на карте: чем меньше времени, тем она длиннее и краснее.
  */
 export const ShowcaseCard = memo(function ShowcaseCard({ offer, now, selected, onSelect, decorative = false }: ShowcaseCardProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useSpringTilt(ref);
   const timeLeft = getTimeLeft(offer.pickupEnd, now);
   const ratio = getOfferUrgencyRatio(offer, now);
   const heat = heatColor(ratio, "light");
@@ -30,6 +33,7 @@ export const ShowcaseCard = memo(function ShowcaseCard({ offer, now, selected, o
 
   return (
     <button
+      ref={ref}
       type="button"
       className={`show-card${hot ? " is-hot" : ""}${featured ? " is-featured" : ""}${selected ? " is-selected" : ""}`}
       style={{ "--heat": heat, "--heat-fill": `${Math.round(Math.max(0.06, Math.min(1, ratio)) * 100)}%` } as CSSProperties}

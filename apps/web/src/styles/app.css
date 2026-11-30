@@ -1014,17 +1014,20 @@ button.mobile-menu-link {
   margin-top: 8px;
 }
 .pickup-code span {
-  width: 40px;
-  height: 52px;
+  width: 42px;
+  height: 56px;
   display: grid;
   place-items: center;
   border-radius: 8px;
   background: #fff;
   border: 1px solid var(--color-border);
   border-bottom: 4px solid #d8cdb4;
+  /* Плитка всегда светлая, поэтому и цифра тёмная независимо от темы (в тёмной --color-ink почти белый и сливался с плиткой). */
+  color: #12100d;
   font-family: "Unbounded", var(--font-display);
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   animation: keyRise 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes keyRise {
@@ -1216,6 +1219,7 @@ button.mobile-menu-link {
   .show-card,
   .show-card-photo img {
     transition: none;
+    animation: none !important;
   }
 }
 
@@ -1943,10 +1947,12 @@ button.mobile-menu-link {
   border-radius: var(--radius-signature);
   box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: transform 0.22s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+  transform: perspective(760px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color 0.2s ease, box-shadow 0.22s ease;
 }
 .show-card:hover {
-  transform: translateY(-3px);
   border-color: var(--color-primary);
   box-shadow: 0 14px 28px rgba(15, 118, 110, 0.16);
 }
@@ -3794,4 +3800,120 @@ img.user-menu-avatar {
   object-fit: cover;
   display: block;
   background: var(--color-primary-soft);
+}
+
+
+/* ---------- Карточки: пружинное движение (Cookie bite) ---------- */
+/* Кривая с отскоком, приближающая пружину 520/16: быстро долетает, чуть перелетает и садится. */
+:root {
+  --spring-pop: linear(0, 0.38 8%, 0.82 17%, 1.07 28%, 1.1 36%, 1.03 48%, 0.99 62%, 1.003 80%, 1);
+  --spring-settle: linear(0, 0.3 9%, 0.74 20%, 1.03 34%, 1.04 44%, 1 60%, 0.998 78%, 1);
+}
+
+/* Блик следует за курсором: свет сверху-слева, как на печенье. */
+.show-card-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 70%);
+  opacity: var(--glare, 0);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+/* Значок скидки и тег «Горит» парят над фото: в наклоне они смещаются сильнее фона — появляется глубина. */
+.show-card-discount,
+.show-card-tag,
+.show-card-time {
+  transform: translateZ(18px);
+}
+.show-card-photo img {
+  transform: scale(1.04) translate(calc((var(--ry, 0deg) / 7) * -3px), calc((var(--rx, 0deg) / 7) * 3px));
+}
+.show-card:hover .show-card-photo img {
+  transform: scale(1.09) translate(calc((var(--ry, 0deg) / 7) * -3px), calc((var(--rx, 0deg) / 7) * 3px));
+}
+
+/* Появление: ряд карточек въезжает снизу с отскоком по очереди. */
+@keyframes show-card-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.showcase-item:not([aria-hidden="true"]) .show-card {
+  animation: show-card-in 0.7s var(--spring-pop) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.showcase-item:nth-child(1) { --i: 0; }
+.showcase-item:nth-child(2) { --i: 1; }
+.showcase-item:nth-child(3) { --i: 2; }
+.showcase-item:nth-child(4) { --i: 3; }
+.showcase-item:nth-child(5) { --i: 4; }
+.showcase-item:nth-child(n + 6) { --i: 5; }
+
+/* Полоска жара «разгорается» слева направо, а у горячих офферов слабо дышит тёплым свечением. */
+@keyframes heat-grow { from { transform: scaleX(0); } }
+.show-card-heat {
+  transform-origin: left;
+  animation: heat-grow 0.9s var(--spring-settle) 0.25s both;
+}
+@keyframes ember-breath {
+  0%, 100% { box-shadow: var(--shadow-card), 0 0 0 0 rgba(214, 67, 46, 0); }
+  50% { box-shadow: var(--shadow-card), 0 6px 22px -2px rgba(214, 67, 46, 0.3); }
+}
+.show-card.is-hot:not(.is-selected):not(:hover) {
+  animation: ember-breath 3.6s ease-in-out infinite;
+}
+.show-card:active {
+  filter: brightness(0.98);
+}
+
+/* ---------- Профиль: пружинное появление, живой маршрут, ползунок темы ---------- */
+@keyframes profile-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+.profile-main > .pass { animation: profile-rise 0.75s var(--spring-pop) backwards; }
+.profile-side > * { animation: profile-rise 0.7s var(--spring-pop) both; }
+.profile-side > :nth-child(1) { animation-delay: 0.08s; }
+.profile-side > :nth-child(2) { animation-delay: 0.16s; }
+.profile-side > :nth-child(3) { animation-delay: 0.24s; }
+.profile-side > :nth-child(4) { animation-delay: 0.32s; }
+.pass { transform: perspective(900px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
+/* Свет на лицевой части билета идёт за курсором. */
+.pass-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), rgba(255, 236, 190, 0.28), rgba(255, 236, 190, 0) 70%);
+  opacity: var(--glare, 0);
+  pointer-events: none;
+}
+/* Цифры на корешке «выскакивают» по очереди. */
+@keyframes stat-pop { from { opacity: 0; transform: translateY(10px) scale(0.86); } }
+.pass-stat strong { animation: stat-pop 0.6s var(--spring-pop) both; transform-origin: left bottom; }
+.pass-stat:nth-child(1) strong { animation-delay: 0.35s; }
+.pass-stat:nth-child(2) strong { animation-delay: 0.45s; }
+.pass-stat:nth-child(3) strong { animation-delay: 0.55s; }
+/* Маршрут: фитиль догорает до текущего уровня с лёгким перелётом. */
+@keyframes eco-grow { from { width: 0; } }
+.eco-fill { animation: eco-grow 1.3s var(--spring-settle) 0.35s both; }
+/* Ползунок темы переезжает между вариантами, а не перекрашивает кнопки. */
+.segmented { position: relative; }
+.segmented-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 44px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--color-primary);
+  transition: transform 0.55s var(--spring-pop);
+}
+.segmented-option { position: relative; z-index: 1; }
+.segmented-option.is-active { background: transparent; }
+.segmented-option.is-active { color: var(--color-on-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .profile-main > .pass, .profile-side > *, .pass-stat strong, .eco-fill, .show-card-heat { animation: none !important; }
+  .segmented-thumb { transition: none; }
+  .show-card, .pass { transform: none; }
 }

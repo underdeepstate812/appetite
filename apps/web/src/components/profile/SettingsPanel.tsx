@@ -24,6 +24,7 @@ export function SettingsPanel() {
           </p>
         </div>
         <div className="segmented" role="radiogroup" aria-label="Тема оформления">
+          <span className="segmented-thumb" aria-hidden="true" style={{ transform: `translateX(${OPTIONS.indexOf(current) * 46}px)` }} />
           {OPTIONS.map(({ value, label, Icon }) => (
             <button key={value} type="button" role="radio" aria-checked={mode === value} aria-label={label} title={label} className={`segmented-option${mode === value ? " is-active" : ""}`} onClick={() => themeActions.set(value)}>
               <Icon size={17} strokeWidth={2.2} aria-hidden="true" />
