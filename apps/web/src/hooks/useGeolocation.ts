@@ -1,3 +1,4 @@
+import { isStorageAllowed } from "../utils/storageNotice";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SPB_CENTER } from "../utils/geo";
 
@@ -40,6 +41,7 @@ function readCache(): UserLocation | null {
 }
 
 function writeCache(location: UserLocation) {
+  if (!isStorageAllowed("location")) return;
   try {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ lat: location.lat, lng: location.lng, at: Date.now() }));
   } catch {

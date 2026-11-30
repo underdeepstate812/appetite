@@ -1,3 +1,4 @@
+import { isStorageAllowed } from "../utils/storageNotice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OfferCategory } from "@apetite/shared";
 import { OffersMap, type MapStyle } from "../components/OffersMap";
@@ -94,7 +95,7 @@ export function HomePage() {
   const chooseMapStyle = (next: MapStyle) => {
     setMapStyle(next);
     try {
-      localStorage.setItem(MAP_STYLE_KEY, next);
+      if (isStorageAllowed("preferences")) localStorage.setItem(MAP_STYLE_KEY, next);
     } catch {
       // выбор просто не запомнится
     }
@@ -117,7 +118,7 @@ export function HomePage() {
   const dismissGeoPrompt = () => {
     setPromptDismissed(true);
     try {
-      localStorage.setItem(GEO_PROMPT_KEY, "dismissed");
+      if (isStorageAllowed("preferences")) localStorage.setItem(GEO_PROMPT_KEY, "dismissed");
     } catch {
       // приглашение просто покажется ещё раз
     }

@@ -14,6 +14,8 @@ import { CheckoutPage } from "./pages/CheckoutPage";
 import { OrderTicketPage } from "./pages/OrderTicketPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { CookieBitePreview } from "./pages/CookieBitePreview";
+import { StorageNotice } from "./components/StorageNotice";
 import { RequireAuth } from "./components/RequireAuth";
 import { authActions } from "./store/auth";
 
@@ -53,6 +55,8 @@ function Layout() {
         <Route path="/for-business" element={<BusinessRegisterPage />} />
         <Route path="/legal/oferta" element={<OfertaPage />} />
         <Route path="/home" element={<HomePage />} />
+        {/* Показ компонента «Cookie bite»: только в dev-сборке, в меню не ссылается. */}
+        {import.meta.env.DEV ? <Route path="/ui/cookie-bite" element={<CookieBitePreview />} /> : null}
         {/* Прежний адрес отдельной карты: закладки и ссылки продолжают работать — карта теперь секция витрины. */}
         <Route path="/map" element={<Navigate to="/home#map" replace />} />
         <Route
@@ -90,6 +94,8 @@ function Layout() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       {showFooter ? <Footer /> : null}
+      {/* Одно на весь сайт; на странице показа компонента у него свой экземпляр. */}
+      {location.pathname === "/ui/cookie-bite" ? null : <StorageNotice />}
     </>
   );
 }

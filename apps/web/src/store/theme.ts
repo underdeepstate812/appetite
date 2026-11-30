@@ -1,3 +1,4 @@
+import { isStorageAllowed } from "../utils/storageNotice";
 import { useSyncExternalStore } from "react";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -50,7 +51,7 @@ export const themeActions = {
   set(next: ThemeMode) {
     mode = next;
     try {
-      if (next === "system") localStorage.removeItem(KEY);
+      if (next === "system" || !isStorageAllowed("preferences")) localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, next);
     } catch {
       // хранилище недоступно — выбор живёт до перезагрузки

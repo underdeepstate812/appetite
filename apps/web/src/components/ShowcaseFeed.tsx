@@ -1,3 +1,4 @@
+import { isStorageAllowed } from "../utils/storageNotice";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, ChevronLeft, ChevronRight, RotateCw, X } from "lucide-react";
 import type { NearbyOffer, OfferCategory } from "@apetite/shared";
@@ -82,7 +83,7 @@ export function ShowcaseFeed({
   const togglePlaying = () => {
     setPlaying((value) => {
       try {
-        localStorage.setItem(DRIFT_KEY, value ? "paused" : "playing");
+        if (isStorageAllowed("preferences")) localStorage.setItem(DRIFT_KEY, value ? "paused" : "playing");
       } catch {
         // выбор просто не запомнится
       }

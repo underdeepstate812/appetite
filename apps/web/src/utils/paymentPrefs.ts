@@ -1,3 +1,4 @@
+import { isStorageAllowed } from "./storageNotice";
 import type { PaymentMethod } from "../components/PaymentMethodSelector";
 
 const METHOD_KEY = "apetite.web.paymentMethod";
@@ -12,6 +13,7 @@ export function readPaymentMethod(): PaymentMethod {
 }
 
 export function writePaymentMethod(method: PaymentMethod) {
+  if (!isStorageAllowed("preferences")) return;
   try {
     localStorage.setItem(METHOD_KEY, method);
   } catch {
