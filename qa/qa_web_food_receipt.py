@@ -1,6 +1,7 @@
 """Сайт на РЕАЛЬНОМ backend: состав/аллергены до оплаты (карта, оформление, лента «в 1 клик») и подтверждение получения в билете.
 Нужны backend :3000 с seed и web :5174 (WEB_URL). Вход — демо-аккаунт из prisma/seed.ts через форму сайта; только localhost.
 Создаёт тестовый оффер «QA веб-состав …» и тестовые заказы. Запуск: python3 qa/qa_web_food_receipt.py"""
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import json, os, re, sys, time, urllib.request, urllib.error
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse

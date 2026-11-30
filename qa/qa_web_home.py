@@ -4,6 +4,7 @@
 Нужны: backend :3000 с seed + свежая витрина (pnpm --filter @apetite/backend prisma:seed:showcase — окна выдачи живут часы,
 иначе «горящих» с фото не будет), web :5174. Ничего не покупает и не вводит паролей. Запуск: python3 qa/qa_web_home.py
 Движки: QA_ENGINES=chromium,firefox[,webkit] (по умолчанию Chromium и Firefox — см. комментарий про WebKit ниже)."""
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import os, re, sys
 from playwright.sync_api import sync_playwright
 

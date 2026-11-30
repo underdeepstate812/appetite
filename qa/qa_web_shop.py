@@ -1,6 +1,7 @@
 """Сквозной сценарий веб-версии на РЕАЛЬНОМ backend (нужен seed): карта -> оффер -> вход -> оплата -> билет -> заказы -> выход.
 Веб должен ходить в API на localhost, напр.: VITE_API_BASE_URL=http://localhost:3000/api/v1 pnpm --filter @apetite/web exec vite --port 5190
 и WEB_URL=http://localhost:5190 python3 qa/qa_web_shop.py"""
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import re, sys
 from playwright.sync_api import sync_playwright, expect
 import os

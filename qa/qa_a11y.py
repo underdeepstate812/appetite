@@ -1,3 +1,4 @@
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import os
 """Автоматический a11y-аудит (axe-core, WCAG 2.1 A/AA) по сайту, админке и мобильному web на замоканном API."""
 import re, sys

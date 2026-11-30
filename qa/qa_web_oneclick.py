@@ -1,5 +1,6 @@
 """Заказ в 1 клик с ленты на главной — на РЕАЛЬНОМ backend (нужна витрина: pnpm --filter @apetite/backend prisma:seed:showcase).
 Веб должен ходить в API на localhost (см. докстринг qa_web_shop.py); WEB_URL=... python3 qa/qa_web_oneclick.py"""
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import re, sys
 from playwright.sync_api import sync_playwright
 import os

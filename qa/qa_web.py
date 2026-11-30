@@ -1,3 +1,4 @@
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import os
 import re, sys
 from playwright.sync_api import sync_playwright

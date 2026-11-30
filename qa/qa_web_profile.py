@@ -3,6 +3,7 @@
 смена фото (реальная загрузка, отказ для не-картинки), тема (система/светлая/тёмная: применяется, запоминается, без вспышки при перезагрузке), помощь (mailto),
 выход, раскладка 375 без горизонтальной прокрутки. Аккаунт `qa.profile.*@example.com` создаётся на лету и (если доступен docker) удаляется в конце.
 Нужны backend :3000 и web :5174. Запуск: python3 qa/qa_web_profile.py"""
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам)
 import json, os, struct, subprocess, sys, tempfile, urllib.request, zlib
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
