@@ -105,7 +105,7 @@ export function OrderConfirmationScreen({ route, navigation }: Props) {
       />
 
       <View style={{ marginTop: theme.spacing.xl }}>
-        <Button title={t("orderConfirmation.doneButton")} onPress={handleDone} arrow />
+        <Button title={t("orderConfirmation.doneButton")} onPress={handleDone} />
       </View>
     </Screen>
   );

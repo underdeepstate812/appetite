@@ -6,7 +6,7 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { useCountUp } from "../../hooks/useCountUp";
 import { DockIcon } from "../../components/icons/DockIcons";
 
-function Stat({ value, decimals, label, color, divider, glyph }: { value: number | null; decimals: number; label: string; color: string; divider: boolean; glyph: "points" | "eco" | "orders" }) {
+function Stat({ value, decimals, label, color, glyph }: { value: number | null; decimals: number; label: string; color: string; glyph: "points" | "eco" | "orders" }) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   // На узком экране (320) знак рядом с подписью не помещается — остаётся только искра у баллов.
@@ -14,44 +14,45 @@ function Stat({ value, decimals, label, color, divider, glyph }: { value: number
   const shown = useCountUp(value ?? 0);
 
   return (
-    <View style={[styles.cell, divider && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: theme.colors.border }]}>
+    <View style={styles.cell}>
       <Text style={[theme.fonts.heavy, styles.value, { color }]} numberOfLines={1} adjustsFontSizeToFit>
         {value === null ? "—" : shown.toFixed(decimals)}
       </Text>
       <View style={styles.labelRow}>
         {/* Знак у подписи — из набора иконок дока (тот же язык, у каждого ровно одна «искра»); у баллов — сама искра. */}
         {!showGlyph ? null : glyph === "points" ? (
-          <View style={[styles.spark, { backgroundColor: theme.colors.primary }]} />
+          <View style={[styles.spark, { borderColor: theme.colors.textMuted }]}><View style={[styles.sparkCore, { backgroundColor: theme.colors.textMuted }]} /></View>
         ) : (
-          <DockIcon name={glyph} size={14} color={theme.colors.textMuted} dot={theme.colors.primary} active={false} />
+          <DockIcon name={glyph} size={16} color={theme.colors.textMuted} dot={theme.colors.primary} cut={theme.colors.surfaceElevated} active={false} />
         )}
         <Text style={[styles.label, { color: theme.colors.textMuted }]} numberOfLines={1}>
-          {label.toUpperCase()}
+          {label}
         </Text>
       </View>
     </View>
   );
 }
 
-/** Три числа на корешке — крупно, display-гарнитурой, с "набеганием" от нуля; пока эко-данные не пришли, держим место "—". */
+/** Три числа на лицевой части — крупно, display-гарнитурой, с "набеганием" от нуля; пока эко-данные не пришли, держим место "—". */
 export function PassStats({ eco }: { eco: EcoSummary | null }) {
   const { t } = useTranslation();
   const theme = useTheme();
 
   return (
     <View style={styles.row}>
-      <Stat value={eco ? eco.totalPoints : null} decimals={0} label={t("profile.statPoints")} color={theme.colors.primary} divider={false} glyph="points" />
-      <Stat value={eco ? eco.totalWeightSavedKg : null} decimals={1} label={t("profile.statKg")} color={theme.colors.text} divider glyph="eco" />
-      <Stat value={eco ? eco.ordersCompleted : null} decimals={0} label={t("profile.statOrders")} color={theme.colors.text} divider glyph="orders" />
+      <Stat value={eco ? eco.totalPoints : null} decimals={0} label={t("profile.statPoints")} color={theme.colors.primary} glyph="points" />
+      <Stat value={eco ? eco.totalWeightSavedKg : null} decimals={1} label={t("profile.statKg")} color={theme.colors.text} glyph="eco" />
+      <Stat value={eco ? eco.ordersCompleted : null} decimals={0} label={t("profile.statOrders")} color={theme.colors.text} glyph="orders" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", paddingBottom: 18 },
-  cell: { flex: 1, paddingHorizontal: 10, alignItems: "flex-start" },
-  value: { fontSize: 24, lineHeight: 30, letterSpacing: -0.6, fontVariant: ["tabular-nums"] },
-  labelRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3 },
-  spark: { width: 7, height: 7, borderRadius: 3.5, marginHorizontal: 4 },
-  label: { fontSize: 9.5, fontWeight: "700", letterSpacing: 0.8, flexShrink: 1 },
+  row: { flexDirection: "row", gap: 16 },
+  cell: { flex: 1, minWidth: 0, alignItems: "flex-start" },
+  value: { fontSize: 30, lineHeight: 36, letterSpacing: -0.6, fontVariant: ["tabular-nums"] },
+  labelRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
+  spark: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  sparkCore: { width: 6, height: 6, borderRadius: 3 },
+  label: { fontSize: 13, lineHeight: 18, flexShrink: 1 },
 });

@@ -50,16 +50,16 @@ export function TabDock({ state, descriptors, navigation }: BottomTabBarProps) {
         style={[
           styles.dock,
           {
+            // Без обводки: док отделяют от страницы подложка и тень (в светлой теме тень плотнее, иначе белое сливается с бумагой).
             backgroundColor: theme.colors.surfaceElevated,
-            borderColor: theme.colors.border,
-            boxShadow: dark ? "0 10px 30px rgba(0,0,0,0.55)" : "0 10px 26px rgba(22,32,30,0.10)",
+            boxShadow: dark ? "0 10px 30px rgba(0,0,0,0.6)" : "0 12px 32px rgba(22,32,30,0.16), 0 1px 3px rgba(22,32,30,0.08)",
           },
         ]}
       >
         <Animated.View
           style={[
             styles.lamp,
-            { backgroundColor: theme.colors.primary, boxShadow: `0 0 14px ${theme.colors.primary}`, transform: [{ translateX }] },
+            { backgroundColor: theme.colors.primary, transform: [{ translateX }] },
           ]}
         />
         {state.routes.map((route, index) => (
@@ -104,7 +104,7 @@ function DockItem({
   }, [focused, lift]);
 
   const translateY = lift.interpolate({ inputRange: [0, 1], outputRange: [0, -2] });
-  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] });
+  const scale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
   const color = focused ? theme.colors.primary : theme.colors.textMuted;
 
   return (
@@ -117,7 +117,7 @@ function DockItem({
       style={[styles.item, { cursor: "pointer" }]}
     >
       <Animated.View style={{ transform: [{ translateY }, { scale }] }}>
-        <DockIcon name={icon} size={25} color={color} dot={theme.colors.ember} active={focused} />
+        <DockIcon name={icon} size={26} color={color} dot={theme.colors.ember} cut={theme.colors.surfaceElevated} active={focused} />
       </Animated.View>
       <Text style={[styles.label, { color: focused ? theme.colors.text : theme.colors.textMuted, fontWeight: focused ? "800" : "600" }]} numberOfLines={1}>
         {label}
@@ -129,8 +129,8 @@ function DockItem({
 const styles = StyleSheet.create({
   outer: { paddingHorizontal: 12, paddingTop: 6, alignItems: "center" },
   // На широком экране док не растягивается на всю ширину: табы иначе разъезжаются на 1400px.
-  dock: { flexDirection: "row", height: 64, width: "100%", maxWidth: 460, borderRadius: 24, borderWidth: 1, alignItems: "center", paddingHorizontal: 2 },
-  lamp: { position: "absolute", top: -1.5, left: 2, width: LAMP_WIDTH, height: 3, borderRadius: 2 },
-  item: { flex: 1, height: 64, alignItems: "center", justifyContent: "center", gap: 3 },
-  label: { fontSize: 10.5, letterSpacing: 0.2 },
+  dock: { flexDirection: "row", height: 68, width: "100%", maxWidth: 460, borderRadius: 28, alignItems: "center", paddingHorizontal: 2 },
+  lamp: { position: "absolute", top: 0, left: 2, width: LAMP_WIDTH, height: 3, borderRadius: 2 },
+  item: { flex: 1, height: 68, alignItems: "center", justifyContent: "center", gap: 3 },
+  label: { fontSize: 11, letterSpacing: 0.1 },
 });

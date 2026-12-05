@@ -38,7 +38,7 @@ describe("PickupTicket", () => {
   it("shows the label and the footnote", () => {
     const view = renderTicket("482931");
 
-    expect(view.getByText("КОД САМОВЫВОЗА")).toBeTruthy();
+    expect(view.getByText("Код самовывоза")).toBeTruthy();
     expect(view.getByText("Забрать до: 18:00")).toBeTruthy();
   });
 

@@ -39,7 +39,6 @@ export function WelcomeScreen({ navigation }: Props) {
 
   // Низкий (SE, 568) или узкий (320) экран: всё чуть мельче, чтобы кнопки остались на первом экране, а не уехали за край.
   const compact = height < 640;
-  const narrow = width < 360;
   // Арт занимает до 36% высоты (в компактном — 26%): уменьшается, а не выдавливает кнопки.
   const art = Math.round(Math.min(width - 24, width >= 600 ? 460 : 340, compact ? Math.max(140, height * 0.26) : Math.max(190, height * (width >= 600 ? 0.4 : 0.36))));
   const title = t("welcome.titleLead");
@@ -73,9 +72,6 @@ export function WelcomeScreen({ navigation }: Props) {
               <AppetiteMark size={28} />
               <Text style={[theme.fonts.bold, styles.wordmark]}>Appetite</Text>
             </View>
-            <View style={styles.stamp}>
-              <Text style={styles.stampText}>{narrow ? t("welcome.stampShort") : t("welcome.stamp")}</Text>
-            </View>
           </View>
         </StaggerReveal>
 
@@ -95,7 +91,7 @@ export function WelcomeScreen({ navigation }: Props) {
             <View style={styles.actions}>
               {/* Две кнопки бьются по очереди (полпериода между ударами) — «сердцебиение», а не мигающая гирлянда;
                   главная сильнее и в бирюзе знака, вторая тише и белая. */}
-              <Button title={t("welcome.signIn")} arrow pulse={{ color: MINT, spread: 12, strength: 0.55 }} onPress={() => navigation.navigate("Login")} />
+              <Button title={t("welcome.signIn")} pulse={{ color: MINT, spread: 12, strength: 0.55 }} onPress={() => navigation.navigate("Login")} />
               <Button
                 title={t("welcome.createAccount")}
                 variant="secondary"
@@ -116,8 +112,6 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   brand: { flexDirection: "row", alignItems: "center", gap: 2 },
   wordmark: { fontSize: 19, color: "#ffffff", letterSpacing: -0.2 },
-  stamp: { flexShrink: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: "rgba(94,234,212,0.14)", borderWidth: 1, borderColor: "rgba(94,234,212,0.28)" },
-  stampText: { fontSize: 11.5, fontWeight: "700", letterSpacing: 0.4, color: "#9ff3e6" },
   artSlot: { alignItems: "center", justifyContent: "center", flexShrink: 1, paddingVertical: 8 },
   // На планшете/десктопе блок с заголовком и кнопками не растягивается на весь экран.
   bottom: { gap: 22, width: "100%", maxWidth: 560, alignSelf: "center" },

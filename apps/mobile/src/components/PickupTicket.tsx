@@ -192,7 +192,7 @@ export function PickupTicket({ qrCodeDataUrl, pickupCode, ready, codeLabel, foot
       </View>
 
       <View style={styles.pinSection}>
-        <Text style={[styles.codeLabel, { color: theme.colors.textMuted }]}>{codeLabel.toUpperCase()}</Text>
+        <Text style={[styles.codeLabel, { color: theme.colors.textMuted }]}>{codeLabel}</Text>
         <Pressable onPress={tapRow} style={styles.pinRow} accessible role="group" accessibilityLabel={`${codeLabel}: ${pickupCode.split("").join(" ")}`}>
           {groups.map((group, groupIndex) => (
             <React.Fragment key={groupIndex}>
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   notchLeft: { left: -NOTCH / 2 - 1 },
   notchRight: { right: -NOTCH / 2 - 1 },
   pinSection: { alignItems: "center", paddingTop: 18, paddingBottom: 22, paddingHorizontal: 16 },
-  codeLabel: { fontSize: 10.5, fontWeight: "800", letterSpacing: 1.4 },
+  codeLabel: { fontSize: 13, fontWeight: "700" },
   pinRow: { flexDirection: "row", alignItems: "center", marginTop: 12 },
   pinGroup: { flexDirection: "row", gap: 6 },
   pinGap: { width: 8, height: 3, borderRadius: 2, marginHorizontal: 9 },

@@ -101,7 +101,7 @@ export function SupportSheet({ visible, onClose, order }: SupportSheetProps) {
       {order ? <Text style={[styles.note, { color: theme.colors.textMuted }]}>{t("support.cancelNote")}</Text> : null}
 
       <View style={styles.actions}>
-        <Button title={t("support.send")} onPress={send} arrow />
+        <Button title={t("support.send")} onPress={send} />
         <Text selectable style={[styles.email, { color: theme.colors.textMuted }]}>
           {SUPPORT_EMAIL}
         </Text>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   halo: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
   headText: { flex: 1 },
   subtitle: { fontSize: 13, lineHeight: 18, marginTop: 2 },
-  label: { fontSize: 12, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase", marginTop: 20, marginBottom: 8 },
+  label: { fontSize: 13, fontWeight: "700", marginTop: 20, marginBottom: 8 },
   note: { fontSize: 13, lineHeight: 18, marginTop: 14 },
   actions: { marginTop: 18, gap: 10 },
   email: { fontSize: 13, textAlign: "center" },

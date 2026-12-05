@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   wrap: { marginBottom: 12 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
   live: { width: 8, height: 8, borderRadius: 4, boxShadow: "0 0 10px 2px rgba(255,138,61,0.6)" },
-  title: { fontSize: 12, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase" },
+  title: { fontSize: 13, fontWeight: "700" },
   count: { fontSize: 12, fontWeight: "700" },
   // Высота с запасом на тень карточки; overflow скрывает всё, что уехало за край.
   viewport: { height: RIBBON_CARD_HEIGHT + 14, overflow: "hidden", justifyContent: "center" },

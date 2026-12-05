@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import ArrowRight from "lucide-react-native/icons/arrow-right";
 import { useTheme } from "../theme/ThemeProvider";
 import { signatureRadius } from "../theme/tokens";
 import { useUniqueId } from "../hooks/useUniqueId";
@@ -36,8 +35,6 @@ interface ButtonProps {
   variant?: "primary" | "secondary" | "ghost" | "danger" | "dangerSoft";
   /** "success" — одиночное "успешно" (например, сохранение); "light" — короткий щелчок. Праздничные партитуры играют экраны, а не кнопка. */
   haptic?: "light" | "success" | "none";
-  /** Стрелка-спутник справа: едет к тексту при нажатии (как .btn-arrow на сайте). Для кнопок «дальше». */
-  arrow?: boolean;
   /** "sm" — как .btn-sm на сайте (44 px, мельче шрифт): для действий внутри карточек. */
   size?: "md" | "sm";
   /** Мягкая пульсация кольца вокруг кнопки. Гаснет при нажатии, загрузке, disabled и при «уменьшении движения» в системе. */
@@ -60,7 +57,6 @@ export function Button({
   disabled = false,
   variant = "primary",
   haptic = "light",
-  arrow = false,
   size = "md",
   pulse,
   accessibilityLabel,
@@ -140,7 +136,6 @@ export function Button({
 
   const scale = pressAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] });
   const translateY = pressAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 1.5] });
-  const arrowX = pressAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 5] });
 
   const surface = solid
     ? { backgroundColor: fill, boxShadow: `0 10px 28px ${fill}${dark ? "40" : "38"}` }
@@ -194,11 +189,6 @@ export function Button({
           <Text style={[styles.text, size === "sm" && styles.textSm, { color: textColor, opacity: loading ? 0.7 : 1 }]} numberOfLines={1}>
             {title}
           </Text>
-          {arrow && !loading ? (
-            <Animated.View style={{ transform: [{ translateX: arrowX }] }}>
-              <ArrowRight size={17} color={textColor} strokeWidth={2.4} />
-            </Animated.View>
-          ) : null}
         </View>
         {loading ? (
           <View pointerEvents="none" style={styles.fuseClip}>

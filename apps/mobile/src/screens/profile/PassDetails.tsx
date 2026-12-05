@@ -72,20 +72,20 @@ export function PassDetails() {
   };
 
   const phone = (
-    <View style={styles.field}>
-      <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.phoneLabel").toUpperCase()}</Text>
+    <View style={[styles.field, !editing && styles.fieldLast, { borderTopColor: theme.colors.border, borderBottomColor: theme.colors.border }]}>
+      <Text style={[styles.label, { color: theme.colors.textMuted }]}>{t("profile.phoneLabel")}</Text>
       <View style={styles.valueRow}>
-        <Text style={[styles.value, { color: editing || !user?.phone ? theme.colors.textMuted : theme.colors.text }]}>{user?.phone ?? t("profile.phoneEmpty")}</Text>
+        <Text style={[styles.valueInline, { color: editing || !user?.phone ? theme.colors.textMuted : theme.colors.text }]}>{user?.phone ?? t("profile.phoneEmpty")}</Text>
         {/* Замок с подписью: ясно, почему поле не редактируется (номер — часть входа), а не «сломано». Нет номера — нечего «привязывать». */}
         {user?.phone ? (
-          <View style={[styles.lockChip, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-            <Lock size={11} color={theme.colors.textMuted} strokeWidth={2.4} />
+          <View style={styles.lock}>
+            <Lock size={12} color={theme.colors.textMuted} strokeWidth={2.4} />
             <Text style={[styles.lockText, { color: theme.colors.textMuted }]}>{t("profile.phoneKept")}</Text>
           </View>
         ) : null}
       </View>
       {editing ? (
-        <Text style={[theme.typography.caption, { color: theme.colors.textMuted, marginTop: 4 }]}>{t("profile.phoneLocked")}</Text>
+        <Text style={[theme.typography.caption, styles.hint, { color: theme.colors.textMuted }]}>{t("profile.phoneLocked")}</Text>
       ) : null}
     </View>
   );
@@ -93,17 +93,16 @@ export function PassDetails() {
   return (
     <View>
       <View style={styles.header}>
-        <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.editTitle").toUpperCase()}</Text>
+        <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.editTitle")}</Text>
         {editing ? null : (
           <Pressable
             onPress={startEditing}
             accessibilityRole="button"
             accessibilityLabel={t("profile.edit")}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
             style={({ pressed }) => [styles.editLink, { opacity: pressed ? 0.6 : 1, cursor: "pointer" }]}
           >
-            <Pencil size={13} color={theme.colors.primary} strokeWidth={2.4} />
-            <Text style={[styles.editText, { color: theme.colors.primary, textDecorationColor: theme.colors.primary }]}>{t("profile.edit")}</Text>
+            <Pencil size={16} color={theme.colors.primary} strokeWidth={2} />
+            <Text style={[styles.editText, { color: theme.colors.primary }]}>{t("profile.edit")}</Text>
           </Pressable>
         )}
       </View>
@@ -149,8 +148,8 @@ export function PassDetails() {
         </View>
       ) : (
         <View>
-          <View style={styles.field}>
-            <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.emailLabel").toUpperCase()}</Text>
+          <View style={[styles.field, { borderTopColor: theme.colors.border }]}>
+            <Text style={[styles.label, { color: theme.colors.textMuted }]}>{t("profile.emailLabel")}</Text>
             <Text style={[styles.value, { color: theme.colors.text }]} numberOfLines={1}>
               {user?.email}
             </Text>
@@ -163,14 +162,19 @@ export function PassDetails() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14, minHeight: 32 },
-  overline: { fontSize: 10.5, fontWeight: "800", letterSpacing: 1.3 },
-  editLink: { flexDirection: "row", alignItems: "center", gap: 6 },
-  editText: { fontSize: 13, fontWeight: "700", textDecorationLine: "underline", textDecorationStyle: "dashed" },
-  field: { marginBottom: 14 },
-  valueRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 3 },
-  value: { fontSize: 16, fontWeight: "600", marginTop: 3, letterSpacing: 0.1 },
-  lockChip: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, borderWidth: 1 },
-  lockText: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.2 },
+  header: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 12, minHeight: 44 },
+  overline: { fontSize: 15, fontWeight: "600" },
+  editLink: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, marginRight: -8, paddingHorizontal: 8 },
+  editText: { fontSize: 15, fontWeight: "600" },
+  // Список: подпись слева (88 px), значение справа, тонкие линии между строками.
+  field: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 12, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  fieldLast: { borderBottomWidth: StyleSheet.hairlineWidth },
+  label: { width: 88, fontSize: 14, lineHeight: 22 },
+  valueRow: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
+  value: { flex: 1, minWidth: 0, fontSize: 17, lineHeight: 24, fontWeight: "600" },
+  valueInline: { flexShrink: 0, fontSize: 17, lineHeight: 24, fontWeight: "600" },
+  lock: { flexDirection: "row", alignItems: "center", gap: 4 },
+  lockText: { fontSize: 12.5, fontWeight: "600" },
+  hint: { width: "100%", paddingLeft: 100, marginTop: 4 },
   actions: { flexDirection: "row", gap: 12, marginTop: 4 },
 });

@@ -209,7 +209,7 @@ export function OfferDetailScreen({ route, navigation }: Props) {
             <Text style={[styles.barPriceSub, { color: theme.colors.textMuted }]}>−{offer.discountPercent}%</Text>
           </View>
           <View style={styles.barButton}>
-            <Button title={ctaTitle} onPress={() => navigation.navigate("Checkout", { offerId })} disabled={unavailable} arrow={!unavailable} />
+            <Button title={ctaTitle} onPress={() => navigation.navigate("Checkout", { offerId })} disabled={unavailable} />
           </View>
         </View>
       </View>
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   whereText: { flex: 1 },
   whereName: { fontSize: 15, lineHeight: 21 },
   address: { marginTop: 2, fontSize: 14, lineHeight: 20 },
-  howTitle: { marginTop: 24, marginBottom: 12, fontSize: 12, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" },
+  howTitle: { marginTop: 24, marginBottom: 12, fontSize: 13, fontWeight: "700" },
   steps: { flexDirection: "row", gap: 10 },
   step: { flex: 1, alignItems: "center", gap: 8 },
   stepIcon: { width: 56, height: 56, borderRadius: 18, alignItems: "center", justifyContent: "center" },

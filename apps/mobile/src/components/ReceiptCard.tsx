@@ -117,7 +117,7 @@ export function ReceiptCard({ order, onUpdated }: ReceiptCardProps) {
           </Text>
         ) : null}
         <View style={styles.sheetActions}>
-          <Button title={busy === "no" ? t("receipt.sending") : t("receipt.send")} onPress={() => void submit(false)} loading={busy === "no"} disabled={busy !== null} arrow />
+          <Button title={busy === "no" ? t("receipt.sending") : t("receipt.send")} onPress={() => void submit(false)} loading={busy === "no"} disabled={busy !== null} />
           <Button title={t("support.close")} variant="ghost" onPress={() => setSheet(false)} disabled={busy !== null} />
         </View>
       </BottomSheet>

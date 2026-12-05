@@ -7,79 +7,64 @@ interface DockIconProps {
   name: DockIconName;
   size?: number;
   color: string;
-  /** Цвет "искры" — единственной яркой точки иконки; загорается на активной вкладке. */
+  /** Цвет «искры» — единственной яркой детали иконки; загорается только на активной вкладке. */
   dot: string;
   active: boolean;
+  /** Цвет подложки дока: прорезь на залитой иконке рисуется им, поэтому знак читается как вырез, а не как вторая заливка. */
+  cut?: string;
 }
 
 /**
- * Пять вкладок — пять собственных знаков вместо эмодзи и стандартного набора иконок. У каждой ровно
- * одна "искра" (точка): на "Сейчас" — голова разомкнутой дуги, на "Карте" — метка на средней створке сложенной карты, на
- * "Заказах" — корешок билета, на "Эко" — кончик листа, на "Профиле" — слот пропуска. Активная —
- * лёгкая заливка (duotone) и искра с ореолом.
+ * Пять вкладок — пять знаков с понятным предметом: «Сейчас» — язычок пламени (то, что горит), «Карта» — метка,
+ * «Заказы» — бумажный пакет с галочкой (забрать с собой), «Эко» — лист, «Профиль» — силуэт человека.
+ * Неактивная — контур 2 px; активная — сплошная заливка цветом акцента, а деталь внутри (центр метки, язычок, галочка,
+ * жилка листа) становится вырезом. Эмбер-искра есть только у «Сейчас» и «Карты»: там время и место горят буквально.
  */
-export function DockIcon({ name, size = 24, color, dot, active }: DockIconProps) {
+export function DockIcon({ name, size = 26, color, dot, active, cut = "#FFFFFF" }: DockIconProps) {
   const fill = active ? color : "none";
-  const fillOpacity = active ? 0.18 : 0;
-  const stroke = { stroke: color, strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
-
-  // Искра: сама точка + ореол на активной.
-  const spark = (cx: number, cy: number, r: number) => (
-    <>
-      {active ? <Circle cx={cx} cy={cy} r={r + 3} fill={dot} fillOpacity={0.25} /> : null}
-      <Circle cx={cx} cy={cy} r={r} fill={active ? dot : color} />
-    </>
-  );
+  const line = { stroke: color, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  // Деталь внутри формы: на залитой иконке — вырез цветом подложки, на контурной — обычная линия.
+  const inner = { stroke: active ? cut : color, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       {name === "now" ? (
         <>
-          <Circle cx={12} cy={12} r={8.5} fill={fill} fillOpacity={fillOpacity} stroke="none" />
-          {active ? <Path d="M12 3.5 A8.5 8.5 0 1 1 7.75 4.64" {...stroke} /> : <Path d="M12 3.5 A8.5 8.5 0 1 1 3.5 12" {...stroke} />}
-          {active ? spark(7.75, 4.64, 1.9) : spark(3.5, 12, 1.9)}
+          <Path
+            d="M12.4 2.8 C12.4 2.8 5.8 7.9 5.8 14 A6.2 6.2 0 0 0 18.2 14 C18.2 11.6 17.2 9.9 15.9 8.5 C15.7 10 14.9 11 13.7 11.3 C14.2 8.6 13.7 5.2 12.4 2.8 Z"
+            fill={fill}
+            {...line}
+          />
+          <Circle cx={12} cy={15.4} r={2.1} fill={active ? dot : "none"} stroke={active ? "none" : color} strokeWidth={2} />
         </>
       ) : null}
 
       {name === "map" ? (
         <>
-          {/* Простая сложенная карта: три створки и сгибы; метка — на средней. */}
-          <Path d="M3.5 6.8 L9 4.8 L15 6.8 L20.5 4.8 V17.2 L15 19.2 L9 17.2 L3.5 19.2 Z" fill={fill} fillOpacity={fillOpacity} stroke={color} strokeWidth={1.75} strokeLinejoin="round" />
-          <Path d="M9 4.8 V17.2 M15 6.8 V19.2" {...stroke} strokeWidth={1.5} />
-          {spark(12, 11.6, 1.7)}
+          <Path d="M12 21.2 C12 21.2 4.8 14.9 4.8 9.6 A7.2 7.2 0 0 1 19.2 9.6 C19.2 14.9 12 21.2 12 21.2 Z" fill={fill} {...line} />
+          <Circle cx={12} cy={9.6} r={2.7} fill={active ? dot : "none"} stroke={active ? "none" : color} strokeWidth={2} />
         </>
       ) : null}
 
       {name === "orders" ? (
         <>
-          <Path
-            d="M7 6 H17 a3 3 0 0 1 3 3 v1.2 a1.8 1.8 0 0 0 0 3.6 V15 a3 3 0 0 1 -3 3 H7 a3 3 0 0 1 -3 -3 v-1.2 a1.8 1.8 0 0 0 0 -3.6 V9 a3 3 0 0 1 3 -3 Z"
-            fill={fill}
-            fillOpacity={fillOpacity}
-            stroke={color}
-            strokeWidth={1.75}
-            strokeLinejoin="round"
-          />
-          <Path d="M14.6 8.4 V15.6" stroke={color} strokeWidth={1.4} strokeLinecap="round" strokeDasharray="1.4 2.4" />
-          {spark(17.4, 12, 1.5)}
+          <Path d="M9 8.6 V7.2 A3 3 0 0 1 15 7.2 V8.6" {...line} fill="none" />
+          <Path d="M4.6 8.6 H19.4 L20.2 19 A1.7 1.7 0 0 1 18.5 20.8 H5.5 A1.7 1.7 0 0 1 3.8 19 Z" fill={fill} {...line} />
+          <Path d="M8.9 14.4 L11.2 16.7 L15.3 12.3" {...inner} />
         </>
       ) : null}
 
       {name === "eco" ? (
         <>
-          <Path d="M5 19 C5 10.5 10 5 19 5 C19 14 13.5 19 5 19 Z" fill={fill} fillOpacity={fillOpacity} stroke={color} strokeWidth={1.75} strokeLinejoin="round" />
-          <Path d="M5 19 L12.5 11.5" {...stroke} strokeWidth={1.5} />
-          {spark(18.4, 5.6, 1.7)}
+          <Path d="M4.8 19.2 C4.8 10.8 9.8 5 19.6 4.4 C19.6 14 14.2 19.6 4.8 19.2 Z" fill={fill} {...line} />
+          <Path d="M4.8 19.2 L13 11" {...inner} />
         </>
       ) : null}
 
       {name === "profile" ? (
         <>
-          <Path d="M7.5 5 H16.5 A3.5 3.5 0 0 1 20 8.5 V15.5 A3.5 3.5 0 0 1 16.5 19 H7.5 A3.5 3.5 0 0 1 4 15.5 V8.5 A3.5 3.5 0 0 1 7.5 5 Z" fill={fill} fillOpacity={fillOpacity} stroke={color} strokeWidth={1.75} strokeLinejoin="round" />
-          <Circle cx={9.4} cy={10.3} r={2.2} {...stroke} strokeWidth={1.5} />
-          <Path d="M6.2 16.2 C6.6 14.6 7.9 13.9 9.4 13.9 C10.9 13.9 12.2 14.6 12.6 16.2" {...stroke} strokeWidth={1.5} />
-          <Path d="M15 9.4 H17.2" {...stroke} strokeWidth={1.5} />
-          {spark(16.1, 13.4, 1.4)}
+          <Circle cx={12} cy={8} r={3.8} fill={fill} {...line} />
+          <Path d="M4.6 20.4 C4.6 16.2 7.8 13.9 12 13.9 C16.2 13.9 19.4 16.2 19.4 20.4 Z" fill={fill} {...line} />
         </>
       ) : null}
     </Svg>

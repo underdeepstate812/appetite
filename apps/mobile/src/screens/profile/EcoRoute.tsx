@@ -53,7 +53,7 @@ export function EcoRoute({ summary }: { summary: EcoSummary }) {
 
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-      <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.routeTitle").toUpperCase()}</Text>
+      <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.routeTitle")}</Text>
 
       <View style={styles.route}>
         <View style={[styles.track, { backgroundColor: theme.colors.border }]}>
@@ -104,7 +104,7 @@ export function EcoRoute({ summary }: { summary: EcoSummary }) {
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 22, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 16 },
-  overline: { fontSize: 10.5, fontWeight: "800", letterSpacing: 1.3, marginLeft: 8, marginBottom: 16 },
+  overline: { fontSize: 13, fontWeight: "700", marginLeft: 8, marginBottom: 16 },
   route: { flexDirection: "row", marginBottom: 14 },
   // Центры первой и последней остановки — на 12.5% и 87.5% ширины: линия идёт ровно между ними.
   track: { position: "absolute", left: "12.5%", right: "12.5%", top: NODE / 2 - 2, height: 4, borderRadius: 2 },

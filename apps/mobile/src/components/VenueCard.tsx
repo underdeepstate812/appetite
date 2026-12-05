@@ -76,7 +76,6 @@ export function VenueCard({ state, onRetry, pickupStart, pickupEnd, withRoute = 
           <Button
             title={t("offerDetail.route")}
             variant="secondary"
-            arrow
             accessibilityLabel={t("venue.routeLabel", { name: venue.name })}
             onPress={() => openRoute(venue)}
           />
@@ -93,7 +92,7 @@ export function VenueCard({ state, onRetry, pickupStart, pickupEnd, withRoute = 
 const styles = StyleSheet.create({
   card: { marginTop: 16 },
   head: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
-  title: { fontSize: 12, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" },
+  title: { fontSize: 13, fontWeight: "700" },
   name: { fontSize: 17, lineHeight: 22 },
   address: { fontSize: 14, lineHeight: 20, marginTop: 4 },
   when: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },

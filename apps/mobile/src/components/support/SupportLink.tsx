@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import ChevronRight from "lucide-react-native/icons/chevron-right";
 import LifeBuoy from "lucide-react-native/icons/life-buoy";
 import { useTheme } from "../../theme/ThemeProvider";
-import { glassTokens } from "../../theme/glass";
 import type { SupportOrderInfo } from "../../utils/support";
 import { GlassCard } from "../glass/GlassCard";
 import { SupportSheet } from "./SupportSheet";
@@ -13,7 +11,6 @@ import { SupportSheet } from "./SupportSheet";
 export function SupportLink({ order }: { order?: SupportOrderInfo }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const accent = glassTokens(theme.mode, "plain").accent;
   const [open, setOpen] = useState(false);
   const title = order ? t("support.linkOrder") : t("support.linkProfile");
   const hint = order ? t("support.linkOrderHint") : t("support.linkProfileHint");
@@ -28,7 +25,6 @@ export function SupportLink({ order }: { order?: SupportOrderInfo }) {
               <Text style={[styles.title, { color: theme.colors.text }]}>{title}</Text>
               <Text style={[styles.hint, { color: theme.colors.textMuted }]}>{hint}</Text>
             </View>
-            <ChevronRight size={18} color={accent} strokeWidth={2.3} />
           </View>
         </GlassCard>
       </Pressable>

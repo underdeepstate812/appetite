@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   onArt: { maxWidth: "66%", textShadowColor: "rgba(0,0,0,0.45)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
   kickerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   live: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#ff8a3d", boxShadow: "0 0 10px 2px rgba(255,138,61,0.7)" },
-  kicker: { flexShrink: 1, fontSize: 12, fontWeight: "700", letterSpacing: 0.9, color: "rgba(255,255,255,0.86)", textTransform: "uppercase" },
+  kicker: { flexShrink: 1, fontSize: 13, fontWeight: "700", color: "rgba(255,255,255,0.86)" },
   metaText: { marginTop: 3 },
   // Строка с заведением и временем идёт до полосок справа (≈106 px), а не обрезается раньше — «ещё 27 мин» важно дочитать.
   metaWithDashes: { maxWidth: "100%", paddingRight: 106 },

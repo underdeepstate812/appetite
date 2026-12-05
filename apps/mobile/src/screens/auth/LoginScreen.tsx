@@ -153,7 +153,7 @@ export function LoginScreen({ navigation }: Props) {
 
       {submitError ? <AuthError message={submitError} /> : null}
 
-      <Button title={t("auth.loginButton")} onPress={handleSubmit} loading={isLoading} arrow />
+      <Button title={t("auth.loginButton")} onPress={handleSubmit} loading={isLoading} />
 
       <AuthLink prompt={t("auth.noAccountPrompt")} action={t("auth.createAccount")} onPress={() => navigation.navigate("Register")} />
 

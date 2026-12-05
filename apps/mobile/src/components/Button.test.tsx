@@ -77,15 +77,6 @@ describe("Button (same look as the website)", () => {
     expect(style(renderButton({ variant: "danger" }).button).backgroundColor).toBe("#B42318");
     expect(style(renderButton({ variant: "dangerSoft" }).button).backgroundColor).toBe("#FBE3DE");
   });
-
-  it("shows the arrow companion only when asked and not while loading", () => {
-    const { view } = renderButton({ arrow: true });
-    expect(view.UNSAFE_queryAllByProps({ strokeWidth: 2.4 }).length).toBeGreaterThan(0);
-    const plain = renderButton();
-    expect(plain.view.UNSAFE_queryAllByProps({ strokeWidth: 2.4 }).length).toBe(0);
-    const busy = renderButton({ arrow: true, loading: true });
-    expect(busy.view.UNSAFE_queryAllByProps({ strokeWidth: 2.4 }).length).toBe(0);
-  });
 });
 
 describe("Button pulse", () => {

@@ -21,5 +21,5 @@ export function InfoCard({ icon, title, children }: { icon: React.ReactNode; tit
 const styles = StyleSheet.create({
   card: { padding: 16, marginTop: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
-  title: { fontSize: 12, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" },
+  title: { fontSize: 13, fontWeight: "700" },
 });

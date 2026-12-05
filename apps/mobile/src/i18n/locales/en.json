@@ -229,7 +229,9 @@
     "settingsTitle": "Settings",
     "passNo": "No. {{serial}}",
     "phoneEmpty": "Not set",
-    "phoneKept": "Tied to sign-in"
+    "phoneKept": "Tied to sign-in",
+    "levelProgress": "To next level: {{percent}}%",
+    "levelMax": "Top level"
   },
   "eco": {
     "title": "Eco profile",
@@ -366,11 +368,9 @@
     "molluscs": "molluscs"
   },
   "welcome": {
-    "stamp": "Beta · Saint Petersburg",
     "titleLead": "Tasty food nearby — up to",
     "subtitle": "Hot deals from cafés, bakeries and shops. Pick up on your way while the window is open.",
     "signIn": "Sign in",
-    "createAccount": "Create account",
-    "stampShort": "Beta · SPb"
+    "createAccount": "Create account"
   }
 }

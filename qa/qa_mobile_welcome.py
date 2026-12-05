@@ -79,7 +79,7 @@ with sync_playwright() as p:
     check("заголовок с ember-цифрой читается целиком скринридером", page.get_by_role("heading", name="Вкусная еда рядом — со скидкой до 70%").count() == 1)
     check("подзаголовок: что это и как работает", page.get_by_text(re.compile("Горячие предложения кафе, пекарен и магазинов")).count() == 1)
     check("два действия: «Войти» и «Создать аккаунт»", page.get_by_role("button", name="Войти", exact=True).count() == 1 and page.get_by_role("button", name="Создать аккаунт", exact=True).count() == 1)
-    check("метка «Бета · Санкт-Петербург»", page.get_by_text("Бета · Санкт-Петербург").count() == 1)
+    check("плашки «Бета · Санкт-Петербург» нет", page.get_by_text("Бета · Санкт-Петербург").count() == 0)
     art_hidden = page.evaluate("""() => { const t = [...document.querySelectorAll('div,span')].find(e => e.children.length === 0 && e.textContent.trim() === '−70%'); let n = t; while (n) { if (n.getAttribute && n.getAttribute('aria-hidden') === 'true') return true; n = n.parentElement } return false }""")
     check("арт-карта (наклейки, изолинии) скрыт от скринридера — смысл несёт заголовок", art_hidden)
     stamps = page.evaluate("() => [...document.querySelectorAll('div')].filter(e => e.children.length === 0 && /^[−-]\\d+%$/.test(e.textContent.trim())).map(e => e.textContent.trim()).filter((v, i, a) => a.indexOf(v) === i).sort()")

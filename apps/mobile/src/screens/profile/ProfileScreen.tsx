@@ -9,7 +9,6 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { useAuthStore } from "../../store/authStore";
 import { Screen } from "../../components/Screen";
 import { StaggerReveal } from "../../components/StaggerReveal";
-import { AppetiteMark } from "../../components/icons/AppetiteMark";
 import { PassCard } from "./PassCard";
 import { PassHero } from "./PassHero";
 import { PassStats } from "./PassStats";
@@ -55,20 +54,21 @@ export function ProfileScreen(_props: Props) {
     }, [])
   );
 
-  // Прогресс до следующего уровня — дугой вокруг фото (на максимальном уровне дуга полная).
+  // Прогресс до следующего уровня — тонкая линия под цифрами (на максимальном уровне дуга полная).
   const levelProgress = eco ? levelProgressRatio(eco.totalPoints, eco.level, eco.nextLevel) : 0;
   const user = useAuthStore((state) => state.user);
 
   const pass = (
     <StaggerReveal index={1}>
       <PassCard
-        hero={<PassHero levelName={eco ? t(`eco.levelNames.${eco.level.id}`) : undefined} levelProgress={levelProgress} />}
+        hero={
+          <PassHero levelName={eco ? t(`eco.levelNames.${eco.level.id}`) : undefined} levelProgress={levelProgress} levelMax={!!eco && !eco.nextLevel}>
+            <PassStats eco={eco} />
+          </PassHero>
+        }
         footer={<PassFooter userId={user?.id} />}
         stub={
-          <>
-            <PassStats eco={eco} />
-            <PassDetails />
-          </>
+          <PassDetails />
         }
       />
     </StaggerReveal>
@@ -107,13 +107,6 @@ export function ProfileScreen(_props: Props) {
   return (
     <Screen scroll>
       <View style={styles.page}>
-        <StaggerReveal index={0}>
-          <View style={styles.titleRow}>
-            <AppetiteMark size={22} />
-            <Text style={[theme.fonts.bold, styles.title, { color: theme.colors.text }]}>{t("profile.title").toUpperCase()}</Text>
-          </View>
-        </StaggerReveal>
-
         {wide ? (
           <View style={styles.wideRow}>
             <View style={styles.wideMain}>{pass}</View>
@@ -132,8 +125,6 @@ export function ProfileScreen(_props: Props) {
 
 const styles = StyleSheet.create({
   page: { width: "100%", maxWidth: 1040, alignSelf: "center", paddingBottom: 24 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 18 },
-  title: { fontSize: 12, letterSpacing: 2.4 },
   block: { marginBottom: 16 },
   wideRow: { flexDirection: "row", alignItems: "flex-start", gap: 28 },
   wideMain: { width: 420, flexShrink: 0 },

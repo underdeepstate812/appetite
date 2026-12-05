@@ -115,7 +115,7 @@ export function UiLabScreen() {
       </Section>
 
       <Section title="Шторка со свайпом" idea="Drawer: шторку можно утащить вниз за «ручку» (дальше 110 px или быстрым щелчком — закроется, иначе вернётся).">
-        <Button title="Открыть шторку" onPress={() => setSheet(true)} arrow />
+        <Button title="Открыть шторку" onPress={() => setSheet(true)} />
       </Section>
 
       <BottomSheet visible={sheet} onClose={() => setSheet(false)} closeLabel="Закрыть">

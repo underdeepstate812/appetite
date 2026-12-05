@@ -39,7 +39,7 @@ export function SettingsPanel() {
 
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-      <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.settingsTitle").toUpperCase()}</Text>
+      <Text style={[styles.overline, { color: theme.colors.textMuted }]}>{t("profile.settingsTitle")}</Text>
 
       <View style={styles.row}>
         <View style={styles.labels}>
@@ -64,7 +64,7 @@ export function SettingsPanel() {
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 22, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 14 },
-  overline: { fontSize: 10.5, fontWeight: "800", letterSpacing: 1.3, marginBottom: 10 },
+  overline: { fontSize: 13, fontWeight: "700", marginBottom: 10 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 8 },
   labels: { flex: 1, minWidth: 0 },
   title: { fontSize: 15, fontWeight: "700" },

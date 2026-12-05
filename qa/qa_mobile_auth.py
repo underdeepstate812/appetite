@@ -98,7 +98,7 @@ with sync_playwright() as p:
     shape = page.get_by_role("button", name="Войти", exact=True).evaluate("e => { const s=getComputedStyle(e); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius, s.backgroundColor, s.minHeight] }")
     check("кнопка: фирменный контур 4/18/4/18 как .btn на сайте", shape[:4] == ["4px", "18px", "4px", "18px"], shape)
     check("кнопка: плоская заливка бренд-цветом #0F766E и высота ≥ 48", shape[4] == "rgb(15, 118, 110)" and float(shape[5].replace("px", "")) >= 48, shape)
-    check("кнопка: глянец (SVG-градиент) и стрелка-спутник внутри", page.get_by_role("button", name="Войти", exact=True).locator("svg").count() >= 2)
+    check("кнопка: глянец (SVG-градиент) внутри, стрелки нет", page.get_by_role("button", name="Войти", exact=True).locator("svg").count() == 1)
     ctx.close()
 
     # ---------- вход: постер листает предложения ----------

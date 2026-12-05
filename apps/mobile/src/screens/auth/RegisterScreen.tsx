@@ -166,7 +166,7 @@ export function RegisterScreen({ navigation }: Props) {
 
       {submitError ? <AuthError message={submitError} /> : null}
 
-      <Button title={t("auth.registerButton")} onPress={handleSubmit} loading={isLoading} arrow />
+      <Button title={t("auth.registerButton")} onPress={handleSubmit} loading={isLoading} />
 
       <AuthLink prompt={t("auth.haveAccountPrompt")} action={t("auth.signIn")} onPress={() => navigation.navigate("Login")} />
     </AuthShell>

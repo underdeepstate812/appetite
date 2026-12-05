@@ -25,9 +25,9 @@ describe("PassStats", () => {
 
   it("labels the three numbers", () => {
     const view = wrap(<PassStats eco={eco} />);
-    expect(view.getByText("БАЛЛЫ")).toBeTruthy();
-    expect(view.getByText("КГ СПАСЕНО")).toBeTruthy();
-    expect(view.getByText("ЗАКАЗОВ")).toBeTruthy();
+    expect(view.getByText("Баллы")).toBeTruthy();
+    expect(view.getByText("Кг спасено")).toBeTruthy();
+    expect(view.getByText("Заказов")).toBeTruthy();
   });
 
   it("holds the place with dashes until the eco data arrives", () => {
