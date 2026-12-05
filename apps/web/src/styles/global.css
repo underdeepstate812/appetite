@@ -15,11 +15,25 @@
   --color-surface: #f4efe4;
   --color-surface-elevated: #ffffff;
   --color-ink: #12100d;
-  --color-ink-muted: #7a7267;
+  /* Затемнено с #7a7267: на --color-surface давало 4.13:1 — ниже AA (4.5:1) для обычного текста
+     (axe-core: color-contrast). #6e675d держит ≥4.5:1 на всех фонах приложения при том же оттенке. */
+  --color-ink-muted: #6e675d;
   --color-border: rgba(18, 16, 13, 0.12);
+  /* рамка наведённой карточки: едва теплее покоя, основной свет даёт прожектор у курсора (app.css) */
+  --edge-hover: color-mix(in srgb, var(--color-primary) 26%, var(--color-border));
   --color-danger: #d6432e;
   --color-danger-soft: rgba(214, 67, 46, 0.1);
+  /* --color-danger сам по себе держит только 3.9–4.47:1 на здешних светлых фонах — ниже AA (4.5:1)
+     для обычного текста (axe-core: color-contrast). Использовать его как ТЕКСТ дальше нельзя;
+     вместо этого — две отдельные роли: -ink для текста (на любом фоне приложения, ≥5.8:1),
+     -strong для сплошной заливки под белым текстом (бейдж "Горит", ≥4.5:1 с #fff). */
+  --color-danger-ink: #9a2e1c;
+  --color-danger-strong: #d0412d;
   --color-on-primary: #fffdf9;
+  /* Тёмные панели (подвал, «Для бизнеса»): тёмные в обеих темах, поэтому цвет панели и текста на ней — отдельные переменные, а не инверсия --color-ink. */
+  --panel-dark: #12100d;
+  --on-panel: #fffdf9;
+  --on-panel-accent: #d7f3ef;
 
   --radius-sm: 10px;
   --radius-md: 18px;
@@ -31,6 +45,10 @@
      решения, а один узнаваемый силуэт. */
   --radius-signature: 4px 18px 4px 18px;
   --radius-btn: var(--radius-signature);
+  /* Тот же силуэт "срезанный угол", отмасштабированный для крупных элементов
+     (76–92px), — чтобы форма-подпись бренда узнавалась и на кнопке, и на пин-
+     плашках "Как это работает", а не жила только в одном масштабе. */
+  --radius-signature-lg: 10px 34px 10px 34px;
 
   --shadow-card: 0 1px 2px rgba(18, 16, 13, 0.05);
   --shadow-float: 0 10px 28px rgba(15, 118, 110, 0.22);
@@ -95,6 +113,19 @@ img {
   border-radius: 4px;
 }
 
+/* Текст только для скринридеров — визуально скрыт, но остаётся в DOM и в accessibility tree. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .container {
   width: 100%;
   max-width: var(--container-width);
@@ -143,9 +174,13 @@ img {
   text-decoration: none;
   transition:
     transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.15s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
+    translate 0.5s cubic-bezier(0.33, 1, 0.68, 1),
+    scale 0.5s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.5s ease,
+    color 0.35s ease 0.12s,
+    border-color 0.3s ease,
+    --fill-r 0.65s cubic-bezier(0.45, 0.05, 0.25, 1),
+    --fill-lead-r 0.55s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 .btn:disabled {
@@ -156,7 +191,9 @@ img {
 .btn-primary {
   position: relative;
   overflow: hidden;
-  background: var(--color-primary);
+  background-color: var(--color-primary);
+  --fill-color: var(--color-primary-dark);
+  --fill-lead: color-mix(in srgb, var(--color-primary) 80%, #fff);
   color: var(--color-on-primary);
   box-shadow: var(--shadow-float);
 }
@@ -172,19 +209,10 @@ img {
   pointer-events: none;
 }
 
-.btn-primary:not(:disabled):hover {
-  background: var(--color-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(15, 118, 110, 0.3);
-}
-
-.btn-primary:not(:disabled):active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
-}
-
 .btn-secondary {
-  background: var(--color-surface-elevated);
+  background-color: var(--color-surface-elevated);
+  --fill-color: var(--color-primary);
+  --fill-lead: color-mix(in srgb, var(--color-primary) 78%, #fff);
   color: var(--color-ink);
   border-color: var(--color-border);
   /* Лёгкая тень уже в покое — иначе рядом со стеклянно-глянцевым primary она
@@ -192,29 +220,10 @@ img {
   box-shadow: 0 2px 10px rgba(18, 16, 13, 0.05);
 }
 
-.btn-secondary:not(:disabled):hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(18, 16, 13, 0.1);
-}
-
-.btn-secondary:not(:disabled):active {
-  transform: translateY(1px) scale(0.98);
-}
-
-/* Стрелка-спутник — едет к тексту, не только цвет реагирует на hover. */
-.btn-arrow {
-  display: inline-flex;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.btn:not(:disabled):hover .btn-arrow {
-  transform: translateX(4px);
-}
-
 .btn-ghost {
-  background: transparent;
+  background-color: transparent;
+  --fill-color: var(--color-primary-soft);
+  --fill-lead: color-mix(in srgb, var(--color-primary) 26%, transparent);
   color: var(--color-ink-muted);
   box-shadow: none;
   border-color: transparent;
@@ -222,10 +231,6 @@ img {
 
 .btn-ghost:not(:disabled):hover {
   color: var(--color-ink);
-}
-
-.btn-ghost:not(:disabled):active {
-  transform: scale(0.97);
 }
 
 .btn-sm {
@@ -236,6 +241,126 @@ img {
 
 .btn-block {
   width: 100%;
+}
+
+/* --- Заливка кнопок: при наведении рамка не появляется, а по кнопке бежит волна цвета ---
+   Волна стартует от точки, где курсор зашёл на кнопку (utils/pointerFx.ts пишет --fx, --fy и --reach), и стягивается к точке выхода.
+   Два слоя на самой кнопке, оба radial-gradient с мягкой кромкой: впереди яркий мятный фронт (--fill-lead), следом основной цвет
+   (--fill-color), который догоняет его с небольшой задержкой и дольше успокаивается. Между ними на пару десятых секунды остаётся светлая полоса,
+   отсюда и динамика. Радиусы --fill-r и --fill-lead-r анимируются как зарегистрированные свойства: ни псевдоэлементов, ни лишних слоёв,
+   скругление 4/18/4/18 сохраняется. Подъём и нажатие идут отдельными свойствами translate и scale, чтобы не спорить с инлайновым
+   transform магнитных кнопок героя. Без поддержки @property волна просто появляется сразу. На тач-экране заливка идёт по нажатию. --- */
+
+@property --fill-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fill-lead-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.btn,
+.hamburger-btn {
+  background-image:
+    radial-gradient(
+      circle at var(--fx, 50%) var(--fy, 50%),
+      var(--fill-color, transparent) calc(var(--fill-r) - 34px),
+      transparent var(--fill-r)
+    ),
+    radial-gradient(
+      circle at var(--fx, 50%) var(--fy, 50%),
+      var(--fill-lead, transparent) calc(var(--fill-lead-r) - 56px),
+      transparent var(--fill-lead-r)
+    );
+}
+
+.btn:not(:disabled):active,
+.btn:not(:disabled):focus-visible,
+.hamburger-btn:active,
+.hamburger-btn:focus-visible {
+  --fill-r: calc(var(--reach, 420px) + 40px);
+  --fill-lead-r: calc(var(--reach, 420px) + 64px);
+}
+
+/* Что меняется, когда кнопка залита: у secondary и бургера текст светлеет, а рамка исчезает, чтобы заливка шла до самого края. */
+.btn-secondary:not(:disabled):active,
+.btn-secondary:not(:disabled):focus-visible,
+.hamburger-btn:active,
+.hamburger-btn:focus-visible {
+  color: var(--color-on-primary);
+  border-color: transparent;
+}
+
+@media (hover: hover) {
+  .btn:not(:disabled):hover,
+  .hamburger-btn:hover {
+    --fill-r: calc(var(--reach, 420px) + 40px);
+    --fill-lead-r: calc(var(--reach, 420px) + 64px);
+  }
+  .btn-secondary:not(:disabled):hover,
+  .hamburger-btn:hover {
+    color: var(--color-on-primary);
+    border-color: transparent;
+  }
+  /* мягкий подъём без пружины, свечение в цвет заливки нарастает вместе с волной */
+  .btn-primary:not(:disabled):hover,
+  .btn-secondary:not(:disabled):hover {
+    translate: 0 -2px;
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--color-primary) 32%, transparent);
+  }
+  .hamburger-btn:hover {
+    scale: 1.04;
+  }
+  /* волна: ровный старт, длинный плавный ход и мягкое оседание; текст меняет цвет, когда заливка уже подошла к середине кнопки */
+  .btn:not(:disabled):hover {
+    transition:
+      transform 0.15s ease,
+      translate 0.7s cubic-bezier(0.33, 1, 0.68, 1),
+      scale 0.7s cubic-bezier(0.33, 1, 0.68, 1),
+      box-shadow 0.8s ease,
+      color 0.22s ease 0.24s,
+      border-color 0.3s ease,
+      --fill-r 1s cubic-bezier(0.45, 0.05, 0.25, 1),
+      --fill-lead-r 0.8s cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+  .hamburger-btn:hover {
+    transition:
+      border-color 0.3s ease,
+      color 0.22s ease 0.24s,
+      transform 0.15s ease,
+      scale 0.7s cubic-bezier(0.33, 1, 0.68, 1),
+      --fill-r 1s cubic-bezier(0.45, 0.05, 0.25, 1),
+      --fill-lead-r 0.8s cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+}
+
+/* Нажатие идёт после наведения: при hover+active кнопка вдавливается, а не остаётся приподнятой. */
+.btn-primary:not(:disabled):active,
+.btn-secondary:not(:disabled):active {
+  translate: 0 1px;
+  scale: 0.97;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.btn-ghost:not(:disabled):active {
+  scale: 0.97;
+}
+
+/* нажатие отзывается быстро, даже когда наведение плавное */
+.btn:not(:disabled):active {
+  transition:
+    transform 0.15s ease,
+    translate 0.15s ease,
+    scale 0.15s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    --fill-r 0.35s cubic-bezier(0.45, 0.05, 0.25, 1),
+    --fill-lead-r 0.3s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 /* --- Forms --- */
@@ -284,8 +409,138 @@ img {
   border-color: var(--color-danger);
 }
 
+/* --- Select: собственный выпадающий список (см. components/Select.tsx) ---
+   Нативное всплывающее окно <select> рисует ОС и стилизовать его нельзя —
+   здесь то же стекло и срезанный угол, что у мобильного меню и карточек. */
+
+.select {
+  position: relative;
+}
+
+.select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: inherit;
+  text-align: left;
+  padding: 12px 14px;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.select-trigger:hover {
+  border-color: rgba(15, 118, 110, 0.45);
+}
+
+.select-trigger:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.select-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.select.is-open .select-trigger {
+  border-color: var(--color-primary);
+}
+
+.select-chevron {
+  flex-shrink: 0;
+  color: var(--color-ink-muted);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.select.is-open .select-chevron {
+  transform: rotate(180deg);
+  color: var(--color-primary);
+}
+
+.select-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--radius-signature);
+  background: rgba(255, 253, 249, 0.86);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 18px 40px rgba(18, 16, 13, 0.16), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  transform-origin: top center;
+  transform: scale(0.96) translateY(-6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0s linear 0.28s;
+}
+
+.select.is-open .select-panel {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0s;
+}
+
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+}
+
+/* Пункты "подъезжают" по очереди вслед за раскрытием панели; задержка только
+   на opacity/transform — hover-подсветка не должна запаздывать. */
+.select.is-open .select-option {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.22s ease calc(var(--i, 0) * 30ms + 40ms),
+    transform 0.22s ease calc(var(--i, 0) * 30ms + 40ms),
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.select-option.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+.select-option.is-selected {
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.select-check {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
 .field-error {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-size: 13px;
 }
 
@@ -295,7 +550,7 @@ img {
 }
 
 .form-error {
-  color: #9a2e1c;
+  color: var(--color-danger-ink);
   background: var(--color-danger-soft);
   border: 1px solid rgba(214, 67, 46, 0.25);
   border-radius: var(--radius-sm);
@@ -322,346 +577,281 @@ img {
   box-shadow: 0 12px 28px rgba(15, 118, 110, 0.14);
 }
 
-/* Ярлык-«штамп» — тонкая обводка в акцентный цвет, без градиентов. */
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 7px 16px;
-  border-radius: var(--radius-full);
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border: 1.5px solid transparent;
-}
+/* --- "Как это работает": три карточки с SVG-сценами ---
+   Карточка — тот же .card-материал, что и в остальном сайте (сигнатурный срезанный
+   угол, тонкая рамка, лёгкая тень). Верх — тёмная иллюстрация шага (StepScene.tsx:
+   карта с меткой заведения (борщ), перевод банк → банк, готовый заказ с QR) с цифрой 01/02/03
+   контуром. Средняя карточка сдвинута margin'ом вверх — лёгкая асимметрия вместо
+   шаблонных трёх одинаковых колонок. */
 
-.eyebrow {
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-}
-
-/* --- "Как это работает": маршрут из трёх остановок, а не карточная сетка ---
-   Та же метафора, что у карты в мокапе телефона (точки на пути), только здесь
-   путь горизонтальный (десктоп) или вертикальный (мобильный) и соединяет три
-   шага пунктирной линией, которая "прокладывается" тил-заливкой при появлении. */
-
-.how-route {
-  position: relative;
+.how-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  column-gap: 28px;
-}
-
-.route-track {
-  position: absolute;
-  top: 46px;
-  left: calc(100% / 6);
-  right: calc(100% / 6);
-  height: 2px;
-  background-image: repeating-linear-gradient(to right, var(--color-border) 0 6px, transparent 6px 13px);
-  z-index: 0;
-}
-
-.route-track-fill {
-  position: absolute;
-  inset: 0;
-  width: 0%;
-  background: var(--color-primary);
-  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.how-route.is-visible .route-track-fill {
-  width: 100%;
-  transition-delay: 0.1s;
-}
-
-.route-stop {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
+  gap: 24px;
 }
 
-.route-node-wrap {
+.how-steps > .step-card:nth-child(2) {
+  margin-top: -22px;
+}
+
+.step-card {
   position: relative;
-  width: 92px;
-  height: 92px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 22px;
-}
-
-.route-node {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
   background: var(--color-surface-elevated);
-  border: 2px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-signature);
+  padding: 28px 26px 30px;
   opacity: 0;
-  transform: scale(0.4);
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, border-color 0.25s ease,
-    box-shadow 0.25s ease;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.route-stop:hover .route-node {
-  border-color: var(--color-primary);
-  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.16);
+.step-card.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.route-node-number {
-  position: absolute;
-  top: -3px;
-  right: 3px;
-  min-width: 27px;
-  height: 27px;
-  padding: 0 6px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
-  font-family: "Unbounded", var(--font-display);
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--color-background);
-  opacity: 0;
-  transform: scale(0);
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+.step-card:hover {
+  border-color: var(--edge-hover);
+  box-shadow: 0 16px 32px rgba(15, 118, 110, 0.14);
 }
 
-.route-stop-body h3 {
+.step-card h3 {
   transition: color 0.2s ease;
 }
 
-.route-stop:hover .route-stop-body h3 {
+.step-card:hover h3 {
   color: var(--color-primary);
 }
 
-/* Остановки "приходят" по очереди вслед за линией маршрута — 1 уже виден,
-   пока 2 и 3 ещё в пути, эффект прокладывания курса, а не одновременной вспышки. */
-.how-route.is-visible .route-stop:nth-child(1) .route-node {
-  animation: routePing 0.8s ease-out;
-  animation-delay: 0.45s;
-}
-.how-route.is-visible .route-stop:nth-child(2) .route-node {
-  transition-delay: 0.3s;
-  animation: routePing 0.8s ease-out;
-  animation-delay: 0.75s;
-}
-.how-route.is-visible .route-stop:nth-child(3) .route-node {
-  transition-delay: 0.6s;
-  animation: routePing 0.8s ease-out;
-  animation-delay: 1.05s;
+/* "Фото"-зона шага — SVG-сцена (см. StepScene.tsx). Верхние углы повторяют углы самой
+   карточки (4px 18px), нижних скруглений нет — сцена встык переходит в текст. Высота
+   задана пропорцией, а не px: viewBox 360×176 масштабируется целиком, без обрезки краёв. */
+.step-card-frame {
+  position: relative;
+  margin: -28px -26px 20px;
+  aspect-ratio: 360 / 176;
+  overflow: hidden;
+  border-radius: 4px 18px 0 0;
+  background: #14110d;
+  box-shadow: inset 0 -1px 0 rgba(255, 253, 249, 0.08);
 }
 
-/* Кольцо-"пинг" один раз при появлении узла — как подтверждение "точка на
-   маршруте зафиксирована" (тот же приём, что и у live-dot/hotPulse, но не
-   бесконечный: сигнал один раз, а не декоративное дыхание навечно). */
-@keyframes routePing {
+.sc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Цифра шага — контуром, чтобы не спорить с сюжетом сцены. */
+.sc-num {
+  font-family: "Unbounded", var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+  fill: rgba(255, 253, 249, 0.07);
+  stroke: rgba(255, 253, 249, 0.42);
+  stroke-width: 1;
+  user-select: none;
+}
+
+.sc-chip-text,
+.sc-status-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+.sc-chip-text {
+  fill: #12100d;
+}
+.sc-status-text {
+  fill: #0b3f3a;
+  font-size: 11px;
+}
+.sc-card-label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  fill: rgba(255, 253, 249, 0.85);
+}
+.sc-card-digits {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  fill: rgba(255, 253, 249, 0.92);
+}
+
+/* Анимации сцен. Состояние "без анимации" = финальный кадр, поэтому при
+   prefers-reduced-motion достаточно отключить animation. Всё крутится только
+   пока карточка в кадре (.is-visible), до этого — на паузе. */
+.sc-svg * {
+  animation-play-state: paused;
+}
+.step-card.is-visible .sc-svg * {
+  animation-play-state: running;
+}
+
+.sc-route {
+  animation: scRoute 1s linear infinite;
+}
+@keyframes scRoute {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+.sc-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scPulse 2.4s ease-out infinite;
+}
+@keyframes scPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.35);
+    transform: scale(0.5);
+    opacity: 0.6;
   }
   100% {
-    box-shadow: 0 0 0 14px rgba(15, 118, 110, 0);
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
-.how-route.is-visible .route-stop:nth-child(2) .route-node-number {
-  transition-delay: 0.55s;
+
+.sc-pin {
+  animation: scPinDrop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
 }
-.how-route.is-visible .route-stop:nth-child(3) .route-node-number {
-  transition-delay: 0.85s;
+@keyframes scPinDrop {
+  from {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
-.how-route.is-visible .route-node {
-  opacity: 1;
-  transform: scale(1);
+.sc-chip {
+  animation: scChipIn 0.6s ease 0.6s both;
+}
+@keyframes scChipIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.how-route.is-visible .route-node-number {
-  opacity: 1;
-  transform: scale(1);
+.sc-packet {
+  opacity: 0;
+  animation: scPacket 1.65s ease-in-out infinite;
+}
+@keyframes scPacket {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(112px);
+  }
+}
+
+.sc-check {
+  stroke-dasharray: 26;
+  animation: scCheck 0.6s ease-out 0.5s both;
+}
+@keyframes scCheck {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sc-card-a {
+  animation: scSlideL 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.sc-card-b {
+  animation: scSlideR 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+@keyframes scSlideL {
+  from {
+    transform: translateX(-18px);
+    opacity: 0;
+  }
+}
+@keyframes scSlideR {
+  from {
+    transform: translateX(18px);
+    opacity: 0;
+  }
+}
+
+.sc-steam {
+  animation: scSteam 2.4s ease-in-out infinite;
+}
+@keyframes scSteam {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+
+.sc-bag {
+  animation: scRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.sc-qr {
+  animation: scRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+@keyframes scRise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.sc-scan {
+  animation: scScan 2.2s ease-in-out infinite;
+}
+@keyframes scScan {
+  0% {
+    transform: translateY(-26px);
+  }
+  100% {
+    transform: translateY(70px);
+  }
 }
 
 @media (max-width: 760px) {
-  .how-route {
+  .how-steps {
     grid-template-columns: 1fr;
-    row-gap: 36px;
-  }
-  .route-track {
-    top: 6px;
-    bottom: 6px;
-    left: 46px;
-    right: auto;
-    width: 2px;
-    height: auto;
-    background-image: repeating-linear-gradient(to bottom, var(--color-border) 0 6px, transparent 6px 13px);
-  }
-  .route-track-fill {
-    width: 100%;
-    height: 0%;
-  }
-  .how-route.is-visible .route-track-fill {
-    height: 100%;
-    width: 100%;
-  }
-  .route-stop {
-    flex-direction: row;
-    align-items: flex-start;
-    text-align: left;
     gap: 20px;
   }
-  .route-node-wrap {
-    margin-bottom: 0;
+  .how-steps > .step-card:nth-child(2) {
+    margin-top: 0;
   }
 }
 
 /* --- Лента предложений: живая, тянется драгом, фильтруется --- */
 
-@keyframes livePulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(15, 118, 110, 0);
-  }
-}
-
-@keyframes hotPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(214, 67, 46, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(214, 67, 46, 0);
-  }
-}
-
-@keyframes emberGlow {
-  0%,
-  100% {
-    box-shadow: var(--shadow-card), 0 0 0 0 rgba(214, 67, 46, 0);
-  }
-  50% {
-    box-shadow: var(--shadow-card), 0 0 20px 2px rgba(214, 67, 46, 0.32);
-  }
-}
-
-@keyframes fireFlicker1 {
-  0%,
-  100% {
-    scale: 1 1;
-    rotate: 0deg;
-    opacity: 0.94;
-  }
-  30% {
-    scale: 0.9 1.1;
-    rotate: -4deg;
-    opacity: 1;
-  }
-  60% {
-    scale: 1.06 0.9;
-    rotate: 3deg;
-    opacity: 0.9;
-  }
-}
-
-@keyframes fireFlicker2 {
-  0%,
-  100% {
-    scale: 1 1;
-    rotate: 0deg;
-  }
-  40% {
-    scale: 0.88 1.18;
-    rotate: 5deg;
-  }
-  70% {
-    scale: 1.08 0.85;
-    rotate: -4deg;
-  }
-}
-
-@keyframes fireFlicker3 {
-  0%,
-  100% {
-    scale: 1 1;
-  }
-  35% {
-    scale: 0.82 1.22;
-  }
-  65% {
-    scale: 1.1 0.8;
-  }
-}
-
-/* Живое пламя — три наложенных "языка" тёплого градиента вместо статичной
-   SVG-иконки. Анимируются только scale/rotate/opacity (отдельные CSS-свойства,
-   не transform-шорткат — так каждый слой можно крутить независимо и при этом
-   держать его отцентрованным через постоянный translate), без layout-трат. */
-.fire-icon {
-  position: relative;
-  display: inline-block;
-  width: var(--fire-size, 14px);
-  height: var(--fire-size, 14px);
-  flex-shrink: 0;
-}
-
-.fire-flame {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  transform-origin: 50% 100%;
-  border-radius: 0% 60% 60% 60% / 0% 60% 60% 100%;
-}
-
-.fire-flame-1 {
-  width: 72%;
-  height: 92%;
-  background: radial-gradient(circle at 50% 25%, #ffcf6b 0%, #ff8a3d 55%, #e8380d 100%);
-  animation: fireFlicker1 1.15s ease-in-out infinite;
-}
-
-.fire-flame-2 {
-  width: 52%;
-  height: 66%;
-  background: radial-gradient(circle at 50% 25%, #fff3c4 0%, #ffb03d 60%, #ff5a1f 100%);
-  animation: fireFlicker2 0.9s ease-in-out infinite;
-  animation-delay: 0.12s;
-}
-
-.fire-flame-3 {
-  width: 32%;
-  height: 42%;
-  background: radial-gradient(circle at 50% 20%, #fffdf0 0%, #ffe08a 70%, #ff9a3d 100%);
-  animation: fireFlicker3 0.75s ease-in-out infinite;
-  animation-delay: 0.25s;
-}
-
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  animation: livePulse 2.2s ease-in-out infinite;
-}
 
 .ribbon-filters {
   display: flex;
@@ -778,20 +968,18 @@ img {
 
 .offer-tile:hover {
   transform: translateY(-4px);
-  border-color: var(--color-primary);
+  border-color: var(--edge-hover);
   box-shadow: 0 12px 26px rgba(15, 118, 110, 0.14);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .offer-tile.is-hot {
   border-color: rgba(214, 67, 46, 0.4);
-  animation: emberGlow 2.4s ease-in-out infinite;
 }
 
 .offer-tile.is-hot:hover {
   border-color: var(--color-danger);
   box-shadow: 0 12px 26px rgba(214, 67, 46, 0.16);
-  animation-play-state: paused;
 }
 
 /* Раньше бейдж висел на -11px над карточкой — при overflow-x:auto у ленты
@@ -805,53 +993,17 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: var(--color-danger);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  padding: 5px 10px 5px 7px;
-  border-radius: var(--radius-full);
-  box-shadow: 0 4px 10px rgba(214, 67, 46, 0.35);
+  text-shadow: 0 1px 2px rgba(18, 16, 13, 0.7), 0 0 10px rgba(18, 16, 13, 0.5);
   z-index: 1;
 }
 
 .offer-tile-countdown {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.offer-tile-like {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 253, 249, 0.92);
-  border: 1px solid var(--color-border);
-  color: var(--color-ink-muted);
-  cursor: pointer;
-  padding: 0;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
-}
-
-.offer-tile-like:hover {
-  color: var(--color-danger);
-  transform: scale(1.06);
-}
-
-.offer-tile-like:active {
-  transform: scale(0.9);
-}
-
-.offer-tile-like.is-liked {
-  color: var(--color-danger);
-  border-color: rgba(214, 67, 46, 0.35);
-  background: var(--color-danger-soft);
 }
 
 /* Место под фото товара — пока без реальных снимков показываем category-тинт
@@ -864,20 +1016,31 @@ img {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  /* Верхние углы фото повторяют верхние углы самой карточки (4px / 18px) —
-     тот же приём, что у step-accent в "Как это работает". */
-  border-radius: 4px 18px 0 0;
+  /* Верхние углы фото повторяют ВНУТРЕННИЕ углы карточки: радиус карточки (4px / 18px) минус её рамка 1.5px.
+     Тот же приём, что у step-accent в "Как это работает". С радиусом 18px фото чуть вылезало за рамку даже в покое. */
+  border-radius: 2.5px 16.5px 0 0;
   background: linear-gradient(160deg, var(--color-primary-soft), var(--color-surface));
-  transition: transform 0.2s ease;
 }
 
-.offer-tile:hover .offer-tile-photo {
-  transform: scale(1.03);
+/* Настоящее фото блюда — целиком заполняет зону. Hover-zoom делает САМО изображение внутри неподвижной рамки фото:
+   раньше масштабировался весь блок (scale 1.03), и его угол выезжал за скруглённый угол карточки, закрывая рамку. */
+.offer-tile-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Иконка категории сидит на собственной стеклянной "тарелке", а не голая на
-   градиенте — тот же язык, что у IconBadge в остальных секциях сайта, чтобы
-   фото-зона читалась как оформленный элемент, а не заглушка. */
+.offer-tile:hover .offer-tile-photo-img {
+  transform: scale(1.05);
+}
+
+/* Иконка категории (когда своего фото нет) сидит на собственной стеклянной
+   "тарелке", а не голая на градиенте — тот же язык, что у IconBadge в
+   остальных секциях сайта, чтобы фото-зона читалась как оформленный элемент,
+   а не заглушка. */
 .offer-tile-photo-plate {
   display: flex;
   align-items: center;
@@ -892,7 +1055,6 @@ img {
 
 .offer-tile-photo.is-hot {
   background: linear-gradient(160deg, var(--color-danger-soft), var(--color-surface));
-  animation: hotPulse 2.4s ease-in-out infinite;
 }
 
 .offer-tile-photo.is-hot .offer-tile-photo-plate {
@@ -966,7 +1128,7 @@ img {
 
 .offer-tile-badge.is-hot {
   background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .offer-tile-meta {
@@ -1176,15 +1338,12 @@ img {
   justify-content: center;
   border-radius: var(--radius-signature);
   border: 1px solid var(--color-border);
-  background: var(--color-surface-elevated);
+  background-color: var(--color-surface-elevated);
+  --fill-color: var(--color-primary);
+  --fill-lead: color-mix(in srgb, var(--color-primary) 78%, #fff);
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-}
-
-.hamburger-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  transition: border-color 0.3s ease, color 0.35s ease 0.12s, transform 0.15s ease, scale 0.5s cubic-bezier(0.33, 1, 0.68, 1), --fill-r 0.65s cubic-bezier(0.45, 0.05, 0.25, 1), --fill-lead-r 0.55s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 .hamburger-btn:active {
@@ -1324,25 +1483,12 @@ img {
   transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, color 0.2s ease;
 }
 
-/* Стрелка, а не подчёркивание/полоса — тот же приём "выезжающей" иконки, что
-   и у .btn-arrow на CTA-кнопках: пункты меню говорят на одном языке с ними. */
-.mobile-menu-link-arrow {
-  flex-shrink: 0;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
 .mobile-menu-link:hover,
 .mobile-menu-link:focus-visible {
-  background: rgba(255, 255, 255, 0.6);
   color: var(--color-primary-dark);
 }
-
-.mobile-menu-link:hover .mobile-menu-link-arrow,
-.mobile-menu-link:focus-visible .mobile-menu-link-arrow {
-  opacity: 1;
-  transform: translateX(0);
+.mobile-menu-link:focus-visible {
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .mobile-menu.is-open .mobile-menu-link {
@@ -1374,6 +1520,47 @@ img {
   }
 }
 
+/* Кнопка "Назад" на страницах входа/регистрации/оферты — только мобильная версия
+   (см. BackButton.tsx): на десктопе хватает системной кнопки "назад" браузера, а логотип
+   в шапке уже даёт быстрый путь на главную без дублирования тем же жестом. */
+.back-button {
+  /* flex (не inline-flex) — блочная коробка, сама встаёт на отдельную строку над
+     соседним контентом (eyebrow и т.п. — обычные inline span'ы), без обёрток. */
+  display: none;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  color: var(--color-ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 4px;
+  margin: -8px 0 8px -4px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.back-button:hover {
+  color: var(--color-ink);
+}
+
+/* .auth-page (Вход/Регистрация) центрирует единственную карточку флексом — кнопка
+   "назад" плавает абсолютным позиционированием над ней, а не встаёт в поток рядом
+   с карточкой (иначе на узких экранах flex-row сжимает карточку вместо переноса). */
+.auth-page .back-button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 1;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .back-button {
+    display: flex;
+  }
+}
+
 /* --- Footer --- */
 
 /* Тёмная "подвальная" плита вместо светлой — тот же ink+grain приём, что и у
@@ -1383,7 +1570,7 @@ img {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--color-ink);
+  background: var(--panel-dark);
   color: rgba(255, 253, 249, 0.68);
   margin-top: 96px;
 }
@@ -1422,7 +1609,7 @@ img {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 19px;
-  color: var(--color-background);
+  color: var(--on-panel);
 }
 
 .footer-grid {
@@ -1455,8 +1642,20 @@ img {
 }
 
 .footer-link:hover {
-  color: var(--color-primary-soft);
+  color: var(--on-panel-accent);
   transform: translateX(3px);
+}
+
+/* Ссылка-заглушка без перехода (например, "Блог"): та же внешность, что у .footer-link,
+   но это <button> — сбрасываем браузерные стили кнопки. */
+.footer-link-button {
+  appearance: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
 }
 
 .footer-bottom {
@@ -1621,16 +1820,13 @@ img {
   user-select: none;
 }
 
-/* Пул-квота как поле документа, а не цветная наклейка: плотная левая полоса
-   (как маркер "важно" на полях договора), тонкая рамка вместо заливки, и
-   гигантский "%" призраком в углу — та же логика глубины, что у doc-ghost-number
-   и step-accent, применённая здесь. */
+/* Пул-квота как поле документа, а не цветная наклейка: тонкая рамка по периметру вместо заливки
+   и гигантский "%" призраком в углу — та же логика глубины, что у doc-ghost-number и step-accent. */
 .doc-pullquote {
   position: relative;
   flex: 1 1 220px;
   background: var(--color-surface-elevated);
   border: 1.5px solid var(--color-border);
-  border-left: 4px solid var(--color-primary);
   border-radius: var(--radius-md);
   padding: 22px 24px;
   overflow: hidden;
@@ -1639,7 +1835,7 @@ img {
 
 .doc-pullquote:hover {
   transform: translateY(-3px);
-  border-color: var(--color-primary);
+  border-color: var(--edge-hover);
   box-shadow: 0 14px 30px rgba(15, 118, 110, 0.16);
 }
 
@@ -1694,9 +1890,11 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sc-svg * {
+    animation: none !important;
+  }
   .reveal,
-  .route-node,
-  .route-node-number,
+  .step-card,
   .offer-tile,
   .faq-item {
     opacity: 1;
@@ -1704,29 +1902,284 @@ img {
     transition: none;
     animation: none;
   }
-  .route-track-fill {
-    width: 100%;
-    height: 100%;
-    transition: none;
-  }
   .faq-panel,
   .mobile-menu,
-  .hamburger-line {
+  .hamburger-line,
+  .select-panel,
+  .select-chevron {
     transition: none;
   }
-  .mobile-menu-link,
-  .mobile-menu-link-arrow {
+  /* заливка кнопок включается сразу, без разъезда круга */
+  .btn,
+  .btn:not(:disabled):hover,
+  .hamburger-btn,
+  .hamburger-btn:hover {
+    transition: none;
+  }
+  .select-option,
+  .select.is-open .select-option {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  .live-dot,
-  .offer-tile-photo.is-hot,
-  .offer-tile.is-hot,
-  .fire-flame {
-    animation: none;
+  .mobile-menu-link {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .offer-tile:hover .offer-tile-photo-img {
+    transform: none;
   }
   html {
     scroll-behavior: auto;
+  }
+}
+
+
+/* Цели касания ≥44px на тач-устройствах и узких экранах: чипы фильтров и переключатели "Email / Телефон"
+   были по 37–38px — ниже рекомендаций iOS/Android для пальца. */
+@media (pointer: coarse), (max-width: 768px) {
+  .ribbon-filter {
+    min-height: 44px;
+  }
+}
+
+/* --- Лендинг: кнопки и цифры героя ---
+   Раньше цифры были inline-флексом: на iPhone «25–70%» переносилось по дефису на две строки. Теперь на телефоне
+   три равные колонки по центру, значения не переносятся (сама полоса со шкалами описана ниже, в блоке «линейки»). */
+
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.hero-stat-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat-label {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 640px) {
+  .hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-stat-value {
+    font-size: 22px;
+  }
+  .hero-stat-label {
+    margin-top: 4px;
+    font-size: 12px;
+    /* «категории: еда, выпечка, цветы, продукты» не должно рваться на одно слово в строке. */
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* iPhone SE / 320 px: колонки совсем узкие — значения чуть мельче, чтобы «25–70%» гарантированно не переносилось. */
+@media (max-width: 360px) {
+  .hero-stat-value {
+    font-size: 19px;
+  }
+  .hero-stat-label {
+    font-size: 11.5px;
+  }
+}
+
+/* --- Шапка на самых узких экранах (iPhone SE / 320 px) ---
+   Логотип + «Регистрация» + бургер в 320 px не помещались: правый край шапки уезжал за экран на ~50 px, и мобильный
+   браузер расширял всю страницу (появлялась горизонтальная прокрутка). Ужимаем отступы и убираем стрелку на кнопке. */
+@media (max-width: 360px) {
+  .site-header {
+    padding: 10px 10px 0;
+  }
+  .site-header-inner {
+    padding: 0 10px 0 14px;
+    gap: 8px;
+  }
+  .site-logo {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .site-header-actions {
+    gap: 6px;
+  }
+  .site-header-actions .btn-sm {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+/* --- Лендинг: герой без плашки и с новым узором ---
+   Фон — тонкая точечная сетка, тающая к низу (вместо плоской заливки). Цвета прежние (primary / primary-soft / border). */
+
+.hero-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(color-mix(in srgb, var(--color-primary) 28%, transparent) 1.1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(120% 90% at 85% 25%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(120% 90% at 85% 25%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* --- «Линейки» вместо рамок: под каждой цифрой своя шкала, нарисованная самими данными ---
+   Скидка 25–70% — отрезок на линейке 0–100%, окно 1–3 ч — отрезок на линейке 0–4 ч, четыре категории — четыре деления.
+   Ни плашки, ни перегородок: ритм задают горизонтали шкал. Отрезки прорисовываются один раз, когда блок появляется на экране,
+   а на наведении колонка отвечает: отрезок толстеет, деления категорий взлетают волной. Цвета прежние. */
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 48px;
+  max-width: 540px;
+}
+
+.hero-stat {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hero-stat:last-child {
+  flex-grow: 1.35;
+}
+
+.stat-ruler,
+.stat-slots {
+  display: block;
+  height: 14px;
+  margin: 10px 0 8px;
+}
+
+/* линейка: волосяная линия и пять делений под ней (0, 25, 50, 75, 100 %) */
+.stat-ruler {
+  --tick: color-mix(in srgb, var(--color-ink-muted) 42%, transparent);
+  position: relative;
+  background:
+    linear-gradient(var(--tick), var(--tick)) 0% 2px / 1px 6px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) 25% 2px / 1px 6px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) 50% 2px / 1px 6px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) 75% 2px / 1px 6px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) 100% 2px / 1px 6px no-repeat;
+}
+
+.stat-ruler::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0 auto;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.stat-ruler-range {
+  position: absolute;
+  top: 0;
+  left: calc(var(--from) * 100%);
+  width: calc((var(--to) - var(--from)) * 100%);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  scale: 0 1;
+  transform-origin: left center;
+  transition:
+    scale 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s + var(--col, 0) * 0.14s),
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* деления категорий: серые слоты, которые заполняются мятой по очереди */
+.stat-slots {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.stat-slots i {
+  position: relative;
+  flex: 1 1 0;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--color-border);
+  transition: translate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--k) * 45ms);
+}
+
+.stat-slots i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.45s + var(--k) * 0.11s);
+}
+
+.hero-stat:nth-child(2) {
+  --col: 1;
+}
+.hero-stat:nth-child(3) {
+  --col: 2;
+}
+
+.hero-stats.is-drawn .stat-ruler-range,
+.hero-stats.is-drawn .stat-slots i::after {
+  scale: 1 1;
+}
+
+@media (hover: hover) {
+  .hero-stat:hover .stat-ruler-range {
+    transform: scaleY(2);
+  }
+  .hero-stat:hover .stat-slots i {
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-ruler-range,
+  .stat-slots i,
+  .stat-slots i::after {
+    transition: none;
+  }
+  .stat-ruler-range,
+  .stat-slots i::after {
+    scale: 1 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 36px;
+    max-width: none;
+    text-align: center;
+  }
+  .hero-stat:last-child {
+    flex-grow: 1;
   }
 }
