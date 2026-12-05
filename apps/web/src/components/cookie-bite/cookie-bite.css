@@ -1,0 +1,174 @@
+/*
+ * «Cookie bite» (designbookmark.com) под палитру сайта: поверхности, текст и кнопки — токены проекта (светлая и тёмная тема),
+ * печенье — тёплые янтарь и ember из дизайн-языка (одинаковые в обеих темах). Фирменный срез 4/18/4/18 — только у кнопок.
+ */
+.cb-stage {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 0;
+  height: 0;
+  z-index: 55; /* выше шапки и меню (60 — у плавающей шапки, но баннер внизу), ниже модальных окон (3000) */
+  pointer-events: none;
+}
+.cb-banner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 18px 44px rgba(18, 16, 13, 0.2);
+  pointer-events: auto;
+  will-change: transform, width, height;
+  --cb-dough: color-mix(in srgb, #ff8a3d 60%, #f5c542);
+  --cb-chip: color-mix(in srgb, #ff8a3d 36%, #12100d);
+}
+.cb-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 20px;
+  will-change: opacity;
+}
+.cb-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.cb-plate {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.cb-cookie {
+  position: absolute;
+  inset: 0;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  will-change: transform;
+}
+/* печенье освещено сверху слева: светлая грань, запечённый край */
+.cb-d0 { stop-color: color-mix(in srgb, var(--cb-dough) 62%, #fff); }
+.cb-d1 { stop-color: var(--cb-dough); }
+.cb-d2 { stop-color: color-mix(in srgb, var(--cb-dough) 80%, var(--cb-chip)); }
+.cb-c0 { stop-color: color-mix(in srgb, var(--cb-chip) 72%, var(--cb-dough)); }
+.cb-c1 { stop-color: color-mix(in srgb, var(--cb-chip) 78%, #000); }
+.cb-n0 { stop-color: color-mix(in srgb, var(--cb-dough) 74%, var(--cb-chip)); }
+.cb-n1 { stop-color: color-mix(in srgb, var(--cb-dough) 74%, var(--cb-chip)); stop-opacity: 0; }
+.cb-edge { fill: color-mix(in srgb, var(--cb-dough) 58%, var(--cb-chip)); }
+.cb-keep { fill: #fff; } /* маска: белое остаётся */
+.cb-bites circle { fill: #000; } /* маска: чёрное — это укус */
+.cb-crumbs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.cb-crumbs i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 2px;
+  background: var(--cb-dough);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.cb-crumbs i:nth-child(3n) { background: var(--cb-chip); }
+.cb-copy h3 {
+  font-family: "Unbounded", var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.cb-copy p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+.cb-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+.cb-btn {
+  flex: 1;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-signature);
+  cursor: pointer;
+  will-change: transform;
+  font: 700 14px var(--font-body);
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.cb-no {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.cb-yes {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.cb-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.cb-done {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.cb-done svg {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+.cb-done.is-yes svg { background: var(--color-primary); }
+.cb-done path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+}
+.cb-done.is-yes path { stroke: var(--color-on-primary); }
+
+.cb-details {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 600 13.5px var(--font-body);
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cb-details:hover { color: var(--color-ink); }
+.cb-details:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 8px; }
