@@ -83,8 +83,7 @@ export function OfertaPage() {
     <div style={{ padding: "56px 0 96px" }}>
       <div className="container" style={{ maxWidth: 760 }}>
         <BackButton />
-        <span className="eyebrow">Публичная оферта</span>
-        <h1 style={{ ...UNBOUNDED, fontSize: "clamp(28px, 3.6vw, 40px)", fontWeight: 800, marginTop: 12, lineHeight: 1.2 }}>
+        <h1 style={{ ...UNBOUNDED, fontSize: "clamp(28px, 3.6vw, 40px)", fontWeight: 800, lineHeight: 1.2 }}>
           Договор о сотрудничестве с Партнёром
         </h1>
 

@@ -13,7 +13,7 @@ export function NotFoundPage() {
         </p>
         <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 8 }}>Такой страницы нет</h1>
         <p style={{ color: "var(--color-ink-muted)", fontSize: 14, marginBottom: 24 }}>
-          Возможно, ссылка устарела или в адресе опечатка. Вернёмся на главную?
+          Ссылка устарела или в адресе опечатка.
         </p>
         <Link to="/" className="btn btn-primary btn-block">
           На главную

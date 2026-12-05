@@ -36,7 +36,7 @@ describe("ProfilePage", () => {
     expect(screen.getByRole("heading", { name: "Анна Петрова" })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("63")).toBeInTheDocument());
     expect(screen.getByText("6.3")).toBeInTheDocument();
-    expect(screen.getByText("СПАСАТЕЛЬ ЕДЫ")).toBeInTheDocument();
+    expect(within(screen.getByRole("article", { name: "Пропуск спасателя еды" })).getByText("Спасатель еды")).toBeInTheDocument();
     expect(screen.getByText("С нами с октября 2026")).toBeInTheDocument();
     expect(screen.getByText("anna@example.ru")).toBeInTheDocument();
     expect(screen.getByText("+79991234567")).toBeInTheDocument();

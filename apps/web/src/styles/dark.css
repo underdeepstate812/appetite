@@ -37,7 +37,6 @@
 :root[data-theme="dark"] .mobile-menu::before {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%);
 }
-:root[data-theme="dark"] .mobile-menu-link:hover,
 :root[data-theme="dark"] .mobile-menu-link:focus-visible {
   background: rgba(255, 255, 255, 0.08);
 }

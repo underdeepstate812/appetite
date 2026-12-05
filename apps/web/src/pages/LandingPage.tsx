@@ -1,6 +1,5 @@
-import { Fragment, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PhoneMockup } from "../components/PhoneMockup";
 import { OffersRibbon } from "../components/OffersRibbon";
 import { StepScene, type StepSceneKind } from "../components/StepScene";
@@ -18,13 +17,13 @@ const STEPS = [
     scene: "pay" as StepSceneKind,
     sceneLabel: "Перевод денег с банковской карты покупателя на карту заведения",
     title: "Оплачивай в приложении",
-    text: "Бронируешь и оплачиваешь за секунды — выбор способа оплаты, честная сумма, никаких сюрпризов на кассе.",
+    text: "Бронируешь и оплачиваешь в приложении, способ оплаты выбираешь сам.",
   },
   {
     scene: "pickup" as StepSceneKind,
     sceneLabel: "Готовый заказ в пакете и QR-код для получения на кассе",
     title: "Забирай за 1–3 часа",
-    text: "Показываешь QR или называешь код на кассе — и забираешь то, что выбрал, тёплым и свежим.",
+    text: "Показываешь QR или называешь код на кассе и забираешь заказ.",
   },
 ];
 
@@ -78,10 +77,9 @@ export function LandingPage() {
 
   return (
     <>
-      <section style={heroStyle}>
+      <section style={heroStyle} className="hero-section">
         <div className="container" style={heroInnerStyle}>
           <div ref={heroRef} className="reveal" style={{ maxWidth: 560 }}>
-            <span className="stamp">Бета · Санкт-Петербург</span>
             <h1 style={h1Style}>
               Вкусная еда рядом —<br />
               со скидкой до{" "}
@@ -99,7 +97,6 @@ export function LandingPage() {
                 onMouseLeave={magneticLeave}
               >
                 Открыть карту
-                <ArrowRight size={17} strokeWidth={2.4} className="btn-arrow" aria-hidden="true" />
               </Link>
               <a
                 href="#how"
@@ -108,13 +105,13 @@ export function LandingPage() {
                 onMouseLeave={magneticLeave}
               >
                 Как это работает
-                <ArrowUpRight size={17} strokeWidth={2.4} className="btn-arrow" aria-hidden="true" />
               </a>
             </div>
-            <div className="hero-stats">
-              <Stat value="25–70%" label="скидка на витрине" />
-              <Stat value="1–3 ч" label="окно самовывоза" />
-              <Stat countTo={4} active={heroInView} label="категории: еда, выпечка, цветы, продукты" />
+            <div className={`hero-stats${heroInView ? " is-drawn" : ""}`}>
+              {/* Шкала под цифрой нарисована самими данными: диапазон скидки на линейке 0–100%, окно самовывоза на линейке 0–4 ч, четыре категории четырьмя делениями. */}
+              <Stat value="25–70%" label="скидка на витрине" scale={<RangeScale from={0.25} to={0.7} />} />
+              <Stat value="1–3 ч" label="окно самовывоза" scale={<RangeScale from={0.25} to={0.75} />} />
+              <Stat countTo={4} active={heroInView} label="категории: еда, выпечка, цветы, продукты" scale={<SlotScale count={4} />} />
             </div>
           </div>
 
@@ -128,7 +125,7 @@ export function LandingPage() {
 
       <section id="how" style={{ padding: "96px 0" }}>
         <div className="container">
-          <SectionHeading eyebrow="Как это работает" title="Три шага до вкусной скидки" />
+          <SectionHeading title="Три шага до вкусной скидки" />
           {/* Три карточки вместо маршрута — тот же материал бренда (сигнатурная форма угла,
               приглушённый тил-градиент в "фото"-зоне, как у офферов в ленте), но без лишнего
               иллюстративного шума. Средняя карточка чуть приподнята (margin, не transform —
@@ -140,10 +137,7 @@ export function LandingPage() {
               скролла, а не все разом. */}
           <div className="how-steps">
             {STEPS.map((step, index) => (
-              <Fragment key={step.title}>
-                <StepCard step={step} index={index} />
-                {index < STEPS.length - 1 ? <StepConnector /> : null}
-              </Fragment>
+              <StepCard key={step.title} step={step} index={index} />
             ))}
           </div>
         </div>
@@ -153,10 +147,7 @@ export function LandingPage() {
         <div className="container">
           <div ref={businessRef} className="reveal" style={businessCardStyle}>
             <div style={{ maxWidth: 480 }}>
-              <span className="stamp" style={{ background: "rgba(255,253,249,0.12)", color: "var(--on-panel)" }}>
-                Для бизнеса
-              </span>
-              <h2 style={{ fontSize: "clamp(26px, 3.4vw, 34px)", color: "var(--on-panel)", marginTop: 18 }}>
+              <h2 style={{ fontSize: "clamp(26px, 3.4vw, 34px)", color: "var(--on-panel)" }}>
                 Привлекай новых гостей{" "}
                 <span style={{ fontStyle: "italic", color: "var(--on-panel-accent)" }}>скидками 25–70%</span>
               </h2>
@@ -167,7 +158,7 @@ export function LandingPage() {
               <Link
                 to="/for-business"
                 className="btn btn-secondary"
-                style={{ marginTop: 24, background: "var(--color-background)" }}
+                style={{ marginTop: 24, backgroundColor: "var(--color-background)" }}
                 onMouseMove={magneticMove}
                 onMouseLeave={magneticLeave}
               >
@@ -180,7 +171,7 @@ export function LandingPage() {
 
       <section id="faq" style={{ padding: "0 0 96px" }}>
         <div className="container" style={{ maxWidth: 720 }}>
-          <SectionHeading eyebrow="Вопросы" title="Если что-то осталось непонятным" />
+          <SectionHeading title="Если что-то осталось непонятным" />
           <div ref={faqRef} className="reveal faq-list" style={faqListStyle}>
             {FAQ.map((item, index) => {
               const isOpen = openFaq === index;
@@ -195,7 +186,6 @@ export function LandingPage() {
                     aria-controls={panelId}
                     onClick={() => setOpenFaq(isOpen ? null : index)}
                   >
-                    <span style={faqIndexStyle}>{String(index + 1).padStart(2, "0")}</span>
                     {item.q}
                     <span className="faq-chevron" aria-hidden="true" style={{ marginLeft: "auto", fontFamily: "var(--font-display)" }}>
                       +
@@ -203,7 +193,7 @@ export function LandingPage() {
                   </button>
                   <div className="faq-panel" id={panelId} role="region">
                     <div className="faq-panel-inner">
-                      <p style={{ marginTop: 10, marginLeft: 40, color: "var(--color-ink-muted)", lineHeight: 1.6, fontSize: 14 }}>
+                      <p style={{ marginTop: 10, color: "var(--color-ink-muted)", lineHeight: 1.6, fontSize: 14 }}>
                         {item.a}
                       </p>
                     </div>
@@ -253,27 +243,49 @@ function Stat({
   label,
   countTo,
   active,
+  scale,
 }: {
   value?: string;
   label: string;
   countTo?: number;
   active?: boolean;
+  scale: ReactNode;
 }) {
   const animated = useCountUp(countTo ?? 0, Boolean(active && countTo !== undefined));
 
   return (
     <div className="hero-stat">
       <p className="hero-stat-value">{countTo !== undefined ? animated : value}</p>
+      {scale}
       <p className="hero-stat-label">{label}</p>
     </div>
   );
 }
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+/** Линейка с пятью делениями и отрезком диапазона: from и to — доли от 0 до 1. Чисто графика, скринридеру её не читаем. */
+function RangeScale({ from, to }: { from: number; to: number }) {
+  return (
+    <span className="stat-ruler" aria-hidden="true" style={{ "--from": from, "--to": to } as CSSProperties}>
+      <span className="stat-ruler-range" />
+    </span>
+  );
+}
+
+/** Ряд одинаковых делений: каждое соответствует одной категории и заполняется по очереди. */
+function SlotScale({ count }: { count: number }) {
+  return (
+    <span className="stat-slots" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <i key={index} style={{ "--k": index } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+function SectionHeading({ title }: { title: string }) {
   return (
     <div style={{ textAlign: "center", marginBottom: 48 }}>
-      <span className="eyebrow">{eyebrow.toUpperCase()}</span>
-      <h2 style={{ fontSize: "clamp(26px, 3.4vw, 36px)", marginTop: 10 }}>{title}</h2>
+      <h2 style={{ fontSize: "clamp(26px, 3.4vw, 36px)" }}>{title}</h2>
     </div>
   );
 }
@@ -306,23 +318,6 @@ function StepCard({
   );
 }
 
-/**
- * Связка между карточками — не статичная стрелка, а живой "пульс" из трёх точек,
- * бегущих слева направо (на мобильном — сверху вниз), тот же принцип, что и live-dot
- * у бейджа "Сейчас на витрине": короткий постоянный сигнал движения, а не одноразовый
- * въезд. Сама точка-хаб появляется через тот же useReveal, что и соседние карточки.
- */
-function StepConnector() {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div ref={ref} className="step-connector" aria-hidden="true">
-      <span className="step-connector-dot" style={{ "--dot-delay": "0s" } as CSSProperties} />
-      <span className="step-connector-dot" style={{ "--dot-delay": "0.2s" } as CSSProperties} />
-      <span className="step-connector-dot" style={{ "--dot-delay": "0.4s" } as CSSProperties} />
-    </div>
-  );
-}
-
 const heroStyle: CSSProperties = {
   background: "linear-gradient(180deg, var(--color-surface) 0%, var(--color-background) 70%)",
   paddingTop: 56,
@@ -342,7 +337,7 @@ const h1Style: CSSProperties = {
   fontSize: "clamp(34px, 5vw, 54px)",
   fontWeight: 700,
   lineHeight: 1.1,
-  marginTop: 22,
+  marginTop: 0,
   letterSpacing: "-0.01em",
   color: "var(--color-ink)",
 };
@@ -381,12 +376,5 @@ const faqSummaryStyle: CSSProperties = {
   cursor: "pointer",
   fontSize: 17,
   listStyle: "none",
-};
-
-const faqIndexStyle: CSSProperties = {
-  fontFamily: "var(--font-body)",
-  fontSize: 13,
-  fontWeight: 700,
-  color: "var(--color-primary)",
 };
 

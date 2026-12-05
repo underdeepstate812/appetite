@@ -14,7 +14,7 @@ export function EcoRoute({ summary }: { summary: EcoSummary }) {
   return (
     <section className="profile-card" aria-labelledby="route-title">
       <p id="route-title" className="profile-overline">
-        ТВОЙ МАРШРУТ
+        Твой маршрут
       </p>
       <ol className="eco-route">
         <li className="eco-track" aria-hidden="true">

@@ -78,7 +78,7 @@ export function Footer() {
       <div className="container footer-bottom">
         <div className="footer-bottom-text">
           <span>© {new Date().getFullYear()} Appetite. Все права защищены.</span>
-          <span>Бета — цены и доступность в тестовом режиме</span>
+          <span>Цены и доступность в тестовом режиме</span>
         </div>
         <div className="footer-app">
           <AppQr value={appLink()} label="QR-код: открыть Appetite на телефоне" />

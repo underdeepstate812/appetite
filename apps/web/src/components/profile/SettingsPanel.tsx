@@ -14,7 +14,7 @@ export function SettingsPanel() {
   return (
     <section className="profile-card" aria-labelledby="settings-title">
       <p id="settings-title" className="profile-overline">
-        НАСТРОЙКИ
+        Настройки
       </p>
       <div className="settings-row">
         <div className="settings-labels">

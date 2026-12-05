@@ -80,7 +80,7 @@ def run_home(p, browser, engine, vp_name, w, h, mobile):
 
     page.goto(WEB + "/home", wait_until="networkidle"); page.wait_for_selector(".show-card", timeout=20000); page.wait_for_selector(".leaflet-marker-icon", timeout=20000); page.wait_for_timeout(1800)
     check(f"[{label}] витрина: нет горизонтальной прокрутки, страница не раздувает экран", page.evaluate("document.documentElement.scrollWidth") <= w and page.evaluate("innerWidth") == w, page.evaluate("[document.documentElement.scrollWidth, innerWidth]"))
-    check(f"[{label}] витрина: заголовок «Сейчас на витрине» и счётчик", "сейчас на витрине" in page.locator(".showcase-eyebrow").inner_text().lower() and count_in_title(page) > 0, page.locator("#showcase-title").inner_text())
+    check(f"[{label}] витрина: заголовок со счётчиком предложений", count_in_title(page) > 0, page.locator("#showcase-title").inner_text())
     cards = page.locator(CARD).count()
     check(f"[{label}] лента: от 1 до 16 карточек + карточка «на карте»", 1 <= cards <= 16 and page.locator(".showcase-item:not(.is-clone) .show-more").count() == 1, cards)
     first = rect(page, ".show-card")
@@ -437,7 +437,7 @@ def run_filters(p, browser, engine):
         ctx = new_ctx(p, browser, engine, w, h, mobile); page = ctx.new_page(); errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.goto(WEB + "/home", wait_until="networkidle"); page.wait_for_selector(CARD); page.wait_for_selector(".leaflet-marker-icon"); page.wait_for_timeout(1500)
-        btn = rect(page, ".filters-btn"); eyebrow = rect(page, ".showcase-eyebrow")
+        btn = rect(page, ".filters-btn"); eyebrow = rect(page, "#showcase-title")
         check(f"{t} кнопка фильтров: круглая ≥ 44 px, в правом верхнем углу в экране, не налезает на заголовок", btn and btn["w"] >= 44 and btn["h"] >= 44 and abs(btn["w"] - btn["h"]) < 1 and btn["r"] <= w and btn["l"] >= 0 and btn["l"] > eyebrow["r"] - 1, (btn, eyebrow))
         check(f"{t} кнопки паузы в углу больше нет", page.locator(".showcase-play, [aria-label*='Остановить движение']").count() == 0)
         total = count_in_title(page)

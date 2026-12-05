@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { LifeBuoy, LogOut, ChevronRight } from "lucide-react";
+import { LifeBuoy, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { EcoSummary } from "@apetite/shared";
 import { ecoApi } from "../api/eco";
 import { authActions, useAuth } from "../store/auth";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { AppetiteMark } from "../components/AppetiteMark";
 import { PassCard } from "../components/profile/PassCard";
 import { EcoRoute } from "../components/profile/EcoRoute";
 import { SettingsPanel } from "../components/profile/SettingsPanel";
@@ -41,11 +40,6 @@ export function ProfilePage() {
 
   return (
     <div className="app-page profile-page">
-      <div className="profile-title">
-        <AppetiteMark size={22} />
-        <span>ПРОФИЛЬ</span>
-      </div>
-
       <div className="profile-grid">
         <div className="profile-main">
           <PassCard eco={eco} />
@@ -59,7 +53,6 @@ export function ProfilePage() {
               <strong>Помощь и поддержка</strong>
               <small>Напишите нам — ответим на почту</small>
             </span>
-            <ChevronRight size={18} aria-hidden="true" />
           </button>
           <button type="button" className="profile-logout" onClick={() => void authActions.logout().then(() => navigate("/", { replace: true }))}>
             <LogOut size={16} aria-hidden="true" /> Выйти

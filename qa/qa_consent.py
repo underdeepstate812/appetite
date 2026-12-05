@@ -4,7 +4,7 @@
 import os
 from playwright.sync_api import Browser
 
-SCRIPT = "try { if (location.port === '5174') localStorage.setItem('apetite.web.storageNotice', 'ack'); } catch (e) {}"
+SCRIPT = "try { if (location.port === '5174' || location.pathname.indexOf('/appetite/web') === 0) localStorage.setItem('apetite.web.storageNotice', 'ack'); } catch (e) {}"
 
 if not os.environ.get("QA_KEEP_NOTICE") and not getattr(Browser.new_context, "_qa_consent", False):
     _orig = Browser.new_context

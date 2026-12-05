@@ -239,10 +239,6 @@ export function OffersRibbon() {
           style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, flexWrap: "wrap", marginBottom: 28 }}
         >
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-              <span className="live-dot" aria-hidden="true" />
-              <span className="eyebrow">Сейчас на витрине</span>
-            </div>
             <h2 style={{ fontSize: "clamp(24px, 3vw, 32px)" }}>
               {animatedCount} {pluralOffer(animatedCount)} рядом с тобой
             </h2>

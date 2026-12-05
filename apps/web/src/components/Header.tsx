@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { useAuth } from "../store/auth";
 import { useAccountSummary } from "../hooks/useAccountSummary";
 import { attentionCount } from "../utils/accountSummary";
@@ -27,7 +26,6 @@ function NavLink({
   label,
   className,
   onClick,
-  trailingIcon,
   isHome,
   current,
 }: {
@@ -35,19 +33,11 @@ function NavLink({
   label: string;
   className: string;
   onClick: () => void;
-  trailingIcon?: boolean;
   isHome: boolean;
   /** Текущая страница — для подсветки и aria-current. */
   current?: boolean;
 }) {
-  const content = (
-    <>
-      <span>{label}</span>
-      {trailingIcon ? (
-        <ArrowRight size={15} strokeWidth={2.2} className="mobile-menu-link-arrow" aria-hidden="true" />
-      ) : null}
-    </>
-  );
+  const content = <span>{label}</span>;
 
   if (href.startsWith("#")) {
     // Якоря (#how, #faq) существуют только на LandingPage — с любой другой страницы
@@ -143,7 +133,6 @@ export function Header() {
               </Link>
               <Link to="/register" className="btn btn-primary btn-sm">
                 Регистрация
-                <ArrowRight size={15} strokeWidth={2.4} className="btn-arrow" aria-hidden="true" />
               </Link>
             </>
           )}
@@ -184,14 +173,12 @@ export function Header() {
                     label={link.label}
                     className="mobile-menu-link"
                     onClick={() => setMenuOpen(false)}
-                    trailingIcon
                     isHome={isHome}
                     current={isCurrent(link.href)}
                   />
                 ))}
                 <Link to="/login" className="mobile-menu-link" onClick={() => setMenuOpen(false)}>
                   <span>Войти</span>
-                  <ArrowRight size={15} strokeWidth={2.2} className="mobile-menu-link-arrow" aria-hidden="true" />
                 </Link>
               </>
             )}

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Clock, MapPin, Store, X } from "lucide-react";
+import { Clock, MapPin, Store, X } from "lucide-react";
 import { getOfferUrgencyRatio, getTimeLeft, heatColor, heatInk, type NearbyOffer } from "@apetite/shared";
 import { OfferPhoto } from "./OfferPhoto";
 import { FoodInfo } from "./FoodInfo";
@@ -100,7 +100,6 @@ export function OfferSheet({ offer, onClose }: OfferSheetProps) {
           ) : (
             <Link to={`/checkout/${offer.id}`} className="btn btn-primary">
               {user ? "Купить" : "Войти и купить"}
-              <ArrowRight size={16} strokeWidth={2.4} className="btn-arrow" aria-hidden="true" />
             </Link>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Check, Handshake, PenLine, Settings2 } from "lucide-react";
+import { Check, Handshake } from "lucide-react";
 import { OfferCategory } from "@apetite/shared";
 import { businessApplicationsApi } from "../api/businessApplications";
 import { ApiError } from "../api/client";
@@ -22,9 +22,9 @@ const CATEGORY_LABELS: Record<OfferCategory, string> = {
 const CATEGORY_OPTIONS = Object.values(OfferCategory).map((value) => ({ value, label: CATEGORY_LABELS[value] }));
 
 const STEPS = [
-  { n: "01", icon: PenLine, text: "Оставляешь заявку — название, адрес, контакты" },
-  { n: "02", icon: Handshake, text: "Мы звоним в течение рабочего дня и подключаем" },
-  { n: "03", icon: Settings2, text: "Настраиваешь офферы и скидку — и уже работаешь" },
+  { n: "01", text: "Оставляешь заявку — название, адрес, контакты" },
+  { n: "02", text: "Мы звоним в течение рабочего дня и подключаем" },
+  { n: "03", text: "Настраиваешь офферы и скидку — и уже работаешь" },
 ];
 
 const UNBOUNDED: CSSProperties = { fontFamily: '"Unbounded", var(--font-display)' };
@@ -144,16 +144,12 @@ export function BusinessRegisterPage() {
             style={{ position: "absolute", top: -14, right: 18 }}
           />
 
-          <span className="eyebrow" style={{ color: "var(--on-panel-accent)" }}>
-            Для бизнеса
-          </span>
           <h1
             style={{
               ...UNBOUNDED,
               fontSize: "clamp(32px, 4vw, 44px)",
               fontWeight: 800,
               lineHeight: 1.08,
-              marginTop: 14,
               maxWidth: 360,
             }}
           >
@@ -191,20 +187,6 @@ export function BusinessRegisterPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 40 }}>
             {STEPS.map((step) => (
               <div key={step.n} style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: "50%",
-                    border: "1.5px solid rgba(255,253,249,0.3)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <step.icon size={17} strokeWidth={1.8} color="var(--on-panel-accent)" />
-                </div>
                 <p style={{ fontSize: 14, lineHeight: 1.5, color: "rgba(255,253,249,0.85)" }}>
                   <span style={{ ...UNBOUNDED, color: "var(--on-panel-accent)", marginRight: 8 }}>{step.n}</span>
                   {step.text}
@@ -221,8 +203,7 @@ export function BusinessRegisterPage() {
           style={{ flex: "1 1 380px", padding: "36px 32px" }}
           onSubmit={(event) => void handleSubmit(event)}
         >
-          <span className="eyebrow">Заявка на подключение</span>
-          <h2 style={{ ...UNBOUNDED, fontSize: 22, fontWeight: 800, marginTop: 10, marginBottom: 22, lineHeight: 1.3 }}>
+          <h2 style={{ ...UNBOUNDED, fontSize: 22, fontWeight: 800, marginBottom: 22, lineHeight: 1.3 }}>
             Подключить заведение
           </h2>
 

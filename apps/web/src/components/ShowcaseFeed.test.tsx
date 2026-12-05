@@ -34,9 +34,8 @@ describe("plural", () => {
 });
 
 describe("ShowcaseFeed", () => {
-  it("announces the live showcase with the offer count and the geo status", () => {
+  it("announces the showcase with the offer count and the geo status", () => {
     setup();
-    expect(screen.getByText("Сейчас на витрине")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("2 предложения");
     expect(screen.getByRole("status")).toHaveTextContent("Весь Санкт-Петербург");
   });

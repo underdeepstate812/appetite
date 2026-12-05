@@ -73,8 +73,14 @@ with sync_playwright() as p:
         tb = tile.bounding_box()
         if tb["y"] > 6 and tb["x"] + tb["width"] < vp["width"]:
             png = page.screenshot(clip={"x": tb["x"] + tb["width"] - 60, "y": tb["y"] - 4, "width": 48, "height": 12})
-            bc = [int(v) for v in re.findall(r"\d+", tile.evaluate("e => getComputedStyle(e).borderTopColor"))[:3]]
-            dist = min(sum(abs(c - d) for c, d in zip(pixel(png, 24, row), bc)) for row in (3, 4, 5))
+            # computed-цвет может прийти как color(srgb …) (color-mix в токене --edge-hover) — приводим к RGB через canvas
+            bc = tile.evaluate("e => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = getComputedStyle(e).borderTopColor; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data] }")
+            a = bc[3] / 255; bg = pixel(png, 24, 0)  # рамка полупрозрачная: сравниваем с цветом, смешанным с фоном страницы
+            bc = [round(c * a + g * (1 - a)) for c, g in zip(bc[:3], bg)]
+            rows = [pixel(png, 24, row) for row in (3, 4, 5)]
+            dist = min(sum(abs(c - d) for c, d in zip(px, bc)) for px in rows)
+            # «прожектор» подсвечивает рамку под курсором мятным: такая строка тоже считается рамкой (зелёный заметно выше красного)
+            if any(px[1] - px[0] > 40 for px in rows): dist = 0
             # у закрывающего рамку фото ни одна из строк на уровне верхней рамки не похожа на цвет рамки (серый снимок)
             check(f"[{label}] при наведении верхняя рамка карточки на месте и не закрыта фото (цвет рамки {bc}, расхождение {dist})", dist < 60, (bc, dist))
         page.mouse.move(5, 5)

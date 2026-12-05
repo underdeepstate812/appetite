@@ -5,8 +5,10 @@ import "./styles/global.css";
 import "./styles/app.css";
 import "./styles/dark.css";
 import { themeActions } from "./store/theme";
+import { installPointerFx } from "./utils/pointerFx";
 
 themeActions.init();
+installPointerFx();
 
 /**
  * Демо-режим (VITE_DEMO=1, сборка для GitHub Pages): запросы к API обслуживает встроенный backend из @apetite/demo, сервер не нужен.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronDown, LogOut, Receipt, Settings2, Store, Zap } from "lucide-react";
+import { ChevronDown, LogOut, Receipt, Settings2, Store, Zap } from "lucide-react";
 import type { User } from "@apetite/shared";
 import { resolveAssetUrl } from "../api/client";
 import { authActions } from "../store/auth";
@@ -129,7 +129,6 @@ export function AccountMenu({ user, summary, onOpen }: MenuProps) {
             <Settings2 size={17} aria-hidden="true" />
             <span className="account-item-text">
               Профиль и настройки
-              <small>Данные, фото, тема оформления</small>
             </span>
           </Link>
           <Link to="/orders" role="menuitem" className="user-menu-item account-item" onClick={() => setOpen(false)}>
@@ -145,7 +144,6 @@ export function AccountMenu({ user, summary, onOpen }: MenuProps) {
               <Zap size={17} aria-hidden="true" />
               <span className="account-item-text">
                 Отключить заказ в 1 клик
-                <small>Сейчас оплата проходит одним нажатием</small>
               </span>
             </button>
           ) : null}
@@ -181,14 +179,12 @@ export function AccountSheet({ user, summary, open, onNavigate }: { user: MenuPr
         <span className="account-sheet-label">
           <Store size={18} aria-hidden="true" /> Витрина
         </span>
-        <ArrowRight size={15} strokeWidth={2.2} className="mobile-menu-link-arrow" aria-hidden="true" />
       </Link>
       <Link to="/profile" className="mobile-menu-link" onClick={onNavigate}>
         <span className="account-sheet-label">
           <Settings2 size={18} aria-hidden="true" />
           <span>
             Профиль и настройки
-            <small className="account-sheet-caption">Данные, фото, тема оформления</small>
           </span>
         </span>
       </Link>
@@ -208,7 +204,6 @@ export function AccountSheet({ user, summary, open, onNavigate }: { user: MenuPr
             <Zap size={18} aria-hidden="true" />
             <span>
               Отключить заказ в 1 клик
-              <small className="account-sheet-caption">Сейчас оплата проходит одним нажатием</small>
             </span>
           </span>
         </button>

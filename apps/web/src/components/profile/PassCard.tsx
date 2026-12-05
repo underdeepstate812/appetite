@@ -1,6 +1,6 @@
 import { useSpringTilt } from "../../hooks/useSpringTilt";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Camera, Lock, Pencil } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Camera, CircleDot, Leaf, Lock, Pencil, ShoppingBag } from "lucide-react";
 import type { EcoSummary } from "@apetite/shared";
 import { usersApi } from "../../api/users";
 import { ApiError, resolveAssetUrl } from "../../api/client";
@@ -8,16 +8,13 @@ import { authActions, useAuth } from "../../store/auth";
 import { formatMemberSince, levelProgressRatio, passBars, passSerial } from "../../utils/pass";
 import { isValidEmail } from "../../utils/validation";
 import { LEVEL_NAMES } from "./EcoRoute";
+import { AppetiteMark } from "../AppetiteMark";
 
 const MIN_NAME_LENGTH = 2;
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const RING = 92;
-const STROKE = 2;
-const RADIUS = (RING - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** Кольцо вокруг фото — прогресс до следующего уровня (как кольцо активности); камера внизу справа — сменить фото. */
+/** Лицевая часть: знак, фото (камера внизу справа — сменить), имя, уровень и цифры; тонкая линия под цифрами — путь до следующего уровня. */
 function Hero({ eco }: { eco: EcoSummary | null }) {
   const { user } = useAuth();
   const [uploading, setUploading] = useState(false);
@@ -49,29 +46,18 @@ function Hero({ eco }: { eco: EcoSummary | null }) {
 
   return (
     <div className="pass-hero">
+      <span className="pass-monogram" aria-hidden="true">{initial}</span>
+      <div className="pass-brand" aria-hidden="true">
+        <AppetiteMark size={26} />
+        <span>Appetite</span>
+      </div>
       <button type="button" className="pass-avatar-btn" onClick={() => input.current?.click()} disabled={uploading} aria-label="Изменить фото">
-        <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} className="pass-ring" aria-hidden="true">
-          <circle cx={RING / 2} cy={RING / 2} r={RADIUS} stroke="rgba(255,255,255,0.22)" strokeWidth={STROKE} fill="none" />
-          <circle
-            cx={RING / 2}
-            cy={RING / 2}
-            r={RADIUS}
-            stroke="#99f6e4"
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
-            transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
-            className="pass-ring-arc"
-          />
-        </svg>
         <span className="pass-avatar">
           {uri && !loadFailed ? <img src={uri} alt="" onError={() => setLoadFailed(true)} /> : <b>{initial}</b>}
           {uploading ? <span className="pass-avatar-overlay"><span className="spinner" aria-hidden="true" /></span> : null}
         </span>
         <span className="pass-camera" aria-hidden="true">
-          <Camera size={14} strokeWidth={2.4} />
+          <Camera size={15} strokeWidth={2.3} />
         </span>
       </button>
       <input ref={input} type="file" accept={AVATAR_TYPES.join(",")} hidden onChange={(event) => void pick(event.target.files?.[0])} data-testid="avatar-input" />
@@ -80,7 +66,7 @@ function Hero({ eco }: { eco: EcoSummary | null }) {
       <p className="pass-meta">
         {levelName ? (
           <>
-            <span className="pass-level">{levelName.toUpperCase()}</span>
+            <span className="pass-level">{levelName}</span>
             <i aria-hidden="true" />
           </>
         ) : null}
@@ -89,15 +75,32 @@ function Hero({ eco }: { eco: EcoSummary | null }) {
       <p className={`pass-status${error ? " is-error" : ""}`} role={error ? "alert" : "status"} aria-live="polite">
         {error ?? (uploading ? "Загружаем фото…" : "")}
       </p>
+      <div className="pass-stats">
+        <Stat icon={<CircleDot size={16} strokeWidth={2} />} value={eco ? eco.totalPoints : null} decimals={0} label="Баллы" />
+        <Stat icon={<Leaf size={16} strokeWidth={2} />} value={eco ? eco.totalWeightSavedKg : null} decimals={1} label="Кг спасено" />
+        <Stat icon={<ShoppingBag size={16} strokeWidth={2} />} value={eco ? eco.ordersCompleted : null} decimals={0} label="Заказов" />
+      </div>
+      {eco ? (
+        <div
+          className="pass-track"
+          role="img"
+          aria-label={eco.nextLevel ? `До следующего уровня: ${Math.round(progress * 100)}%` : "Высший уровень"}
+        >
+          <i style={{ width: `${Math.round(progress * 100)}%` }} />
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function Stat({ value, decimals, label }: { value: number | null; decimals: number; label: string }) {
+function Stat({ icon, value, decimals, label }: { icon: ReactNode; value: number | null; decimals: number; label: string }) {
   return (
     <div className="pass-stat">
       <strong>{value === null ? "—" : value.toFixed(decimals)}</strong>
-      <span>{label.toUpperCase()}</span>
+      <span>
+        <span aria-hidden="true" className="pass-stat-icon">{icon}</span>
+        {label}
+      </span>
     </div>
   );
 }
@@ -158,7 +161,7 @@ function Details() {
 
   const phone = (
     <div className="pass-field">
-      <p className="profile-overline">ТЕЛЕФОН</p>
+      <p className="profile-overline">Телефон</p>
       <p className="pass-value">
         <span className={editing || !user?.phone ? "is-muted" : ""}>{user?.phone ?? "Не указан"}</span>
         {user?.phone ? (
@@ -174,10 +177,11 @@ function Details() {
   return (
     <div className="pass-details">
       <div className="pass-details-head">
-        <p className="profile-overline">ЛИЧНЫЕ ДАННЫЕ</p>
+        <p className="profile-overline">Личные данные</p>
         {editing ? null : (
           <button type="button" className="pass-edit" onClick={start} aria-label="Редактировать">
-            <Pencil size={13} strokeWidth={2.4} aria-hidden="true" /> Редактировать
+            <Pencil size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Редактировать</span>
           </button>
         )}
       </div>
@@ -208,7 +212,7 @@ function Details() {
       ) : (
         <>
           <div className="pass-field">
-            <p className="profile-overline">EMAIL</p>
+            <p className="profile-overline">Email</p>
             <p className="pass-value">{user?.email}</p>
           </div>
           {phone}
@@ -243,7 +247,7 @@ function Footer({ userId }: { userId: string | undefined }) {
   );
 }
 
-/** «Пропуск спасателя еды»: фото, имя и уровень — на лицевой части, цифры, данные и штрих-код — на корешке за линией отрыва. */
+/** «Пропуск спасателя еды»: знак, фото, имя, уровень и цифры — на лицевой части; личные данные, номер и штрих-код — на корешке за линией отрыва. */
 export function PassCard({ eco }: { eco: EcoSummary | null }) {
   const { user } = useAuth();
   const ref = useRef<HTMLElement>(null);
@@ -252,11 +256,6 @@ export function PassCard({ eco }: { eco: EcoSummary | null }) {
     <article ref={ref} className="pass" aria-label="Пропуск спасателя еды">
       <Hero eco={eco} />
       <div className="pass-stub">
-        <div className="pass-stats">
-          <Stat value={eco ? eco.totalPoints : null} decimals={0} label="Баллы" />
-          <Stat value={eco ? eco.totalWeightSavedKg : null} decimals={1} label="Кг спасено" />
-          <Stat value={eco ? eco.ordersCompleted : null} decimals={0} label="Заказов" />
-        </div>
         <Details />
         <Footer userId={user?.id} />
       </div>

@@ -159,9 +159,6 @@ export function ShowcaseFeed({
         />
         <header className="showcase-head">
           <div className="showcase-titles">
-            <p className="showcase-eyebrow">
-              <span className="live-dot" aria-hidden="true" /> Сейчас на витрине
-            </p>
             <h1 id="showcase-title" className="showcase-title">
               {offers ? `${count} ${plural(count)}` : "Свежие предложения"}
             </h1>

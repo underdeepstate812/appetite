@@ -40,7 +40,7 @@ try:
         page.locator(".user-menu-btn").click(); page.get_by_role("menuitem", name="Профиль и настройки").click(); page.wait_for_url("**/profile"); page.wait_for_timeout(1200)
         check("из меню — на /profile, заголовок вкладки «Профиль»", "Профиль" in page.title())
         pass_ = page.get_by_label("Пропуск спасателя еды")
-        check("пропуск: имя, уровень «Новичок», «С нами с …», номер пропуска", "Мария Тестова" in pass_.inner_text() and "НОВИЧОК" in pass_.inner_text() and "С нами с" in pass_.inner_text() and page.get_by_text("№ ").count() == 1, pass_.inner_text()[:200])
+        check("пропуск: имя, уровень «Новичок», «С нами с …», номер пропуска", "Мария Тестова" in pass_.inner_text() and "Новичок" in pass_.inner_text() and "С нами с" in pass_.inner_text() and page.get_by_text("№ ").count() == 1, pass_.inner_text()[:200])
         check("цифры эко-профиля: 0 баллов, 0.0 кг, 0 заказов у нового аккаунта", pass_.locator(".pass-stat strong").all_inner_texts() == ["0", "0.0", "0"], pass_.locator(".pass-stat strong").all_inner_texts())
         check("маршрут: 4 остановки, текущая — «Новичок»", page.locator(".eco-stop").count() == 4 and "Новичок" in page.locator(".eco-stop.is-current").inner_text())
         check("телефон не указан, строка «Не указан»", "Не указан" in pass_.inner_text())

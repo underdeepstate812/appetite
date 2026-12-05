@@ -1,11 +1,9 @@
 import type { CSSProperties } from "react";
+import "./fire.css";
 
 /**
- * Лёгкая CSS-анимация пламени вместо статичной SVG-иконки: три слоя тёплого
- * градиента ("языка"), каждый со своим циклом flicker (масштаб/поворот,
- * без анимации layout — только transform/opacity) и своей задержкой — эта
- * рассинхронность между слоями и читается глазом как живое мерцание, а не
- * как один объект, дышащий туда-сюда синхронно.
+ * Значок пламени: два языка (внешний и светлая сердцевина) с разным ритмом мерцания; анимируются только scale.
+ * Форма и цвета общие с каймой вокруг карточки (fire.css).
  */
 export function FireIcon({ size = 14 }: { size?: number }) {
   const style = { "--fire-size": `${size}px` } as CSSProperties;
@@ -13,7 +11,6 @@ export function FireIcon({ size = 14 }: { size?: number }) {
     <span className="fire-icon" style={style} aria-hidden="true">
       <span className="fire-flame fire-flame-1" />
       <span className="fire-flame fire-flame-2" />
-      <span className="fire-flame fire-flame-3" />
     </span>
   );
 }

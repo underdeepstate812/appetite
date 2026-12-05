@@ -1,8 +1,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { UtensilsCrossed, Croissant, Flower2, ShoppingBasket, Clock, type LucideIcon } from "lucide-react";
+import { UtensilsCrossed, Croissant, Flower2, ShoppingBasket, Clock, Bell, type LucideIcon } from "lucide-react";
 import { OfferCategory, getTimeLeft, getUrgencyRatio, heatColor, heatInk, type NearbyOffer } from "@apetite/shared";
 import { offersApi } from "../api/offers";
 import { resolveAssetUrl } from "../api/client";
+import { useClock } from "../hooks/useClock";
 import { LeafletMapView } from "./LeafletMapView";
 import { FireIcon } from "./FireIcon";
 
@@ -86,6 +87,7 @@ function weightedSample(offers: NearbyOffer[], count: number): NearbyOffer[] {
 export function PhoneMockup() {
   const [expanded, setExpanded] = useState(false);
   const [offers, setOffers] = useState<NearbyOffer[] | null>(null);
+  const clock = useClock();
 
   useEffect(() => {
     let cancelled = false;
@@ -114,11 +116,11 @@ export function PhoneMockup() {
 
   return (
     <div style={frameStyle}>
-      {/* Боковые кнопки — на корпусе, не на экране, поэтому висят вне screenStyle. */}
-      <div style={{ ...sideButtonStyle, left: -2, top: 96, height: 28 }} />
-      <div style={{ ...sideButtonStyle, left: -2, top: 136, height: 46 }} />
-      <div style={{ ...sideButtonStyle, left: -2, top: 192, height: 46 }} />
-      <div style={{ ...sideButtonStyle, right: -2, top: 148, height: 64 }} />
+      {/* Боковые кнопки сидят заподлицо с гранью корпуса — как у плоского титанового обода. */}
+      <div style={{ ...sideButtonStyle, left: -2.5, top: 92, height: 22 }} />
+      <div style={{ ...sideButtonStyle, left: -2.5, top: 128, height: 40 }} />
+      <div style={{ ...sideButtonStyle, left: -2.5, top: 178, height: 40 }} />
+      <div style={{ ...sideButtonStyle, right: -2.5, top: 146, height: 68 }} />
 
       <div style={islandStyle}>
         <div style={cameraDotStyle} />
@@ -131,6 +133,24 @@ export function PhoneMockup() {
         {/* лёгкий блик стекла поверх экрана */}
         <div style={glassGlareStyle} />
 
+        {/* статус-бар: время слева, сигнал и батарея справа — по бокам от островка */}
+        <div style={statusBarStyle} aria-hidden="true">
+          <span style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{clock}</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor">
+              <rect x="0" y="6.5" width="2.4" height="3.5" rx="0.8" />
+              <rect x="4" y="4.5" width="2.4" height="5.5" rx="0.8" />
+              <rect x="8" y="2.2" width="2.4" height="7.8" rx="0.8" />
+              <rect x="12" y="0" width="2.4" height="10" rx="0.8" />
+            </svg>
+            <svg width="22" height="10" viewBox="0 0 22 10" fill="none">
+              <rect x="0.5" y="0.5" width="18" height="9" rx="2.6" stroke="currentColor" opacity="0.45" />
+              <rect x="2" y="2" width="12.5" height="6" rx="1.4" fill="currentColor" />
+              <rect x="19.6" y="3.3" width="1.6" height="3.4" rx="0.8" fill="currentColor" opacity="0.45" />
+            </svg>
+          </span>
+        </div>
+
         {/* хедер экрана приложения — лого на стеклянном чипе, а не голым
             текстом прямо на карте: под разными тайлами оно иначе то тонет,
             то спорит с дорогами на заднем плане. */}
@@ -140,14 +160,16 @@ export function PhoneMockup() {
               Appetite
             </span>
           </span>
-          <div style={bellDotStyle} />
+          <div style={bellDotStyle}>
+            <Bell size={13} strokeWidth={2.2} color="var(--color-ink)" aria-hidden="true" />
+          </div>
         </div>
 
         {/* bottom sheet — кликабельно */}
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          style={{ ...sheetStyle, height: expanded ? 260 : 118 }}
+          style={{ ...sheetStyle, height: expanded ? 276 : 128 }}
           aria-expanded={expanded}
           aria-label={expanded ? "Свернуть список предложений" : "Показать все предложения"}
           disabled={!offers?.length}
@@ -156,12 +178,12 @@ export function PhoneMockup() {
           <div style={sheetHeaderRow}>
             <span style={{ fontSize: 13, fontWeight: 800, color: "var(--color-ink)" }}>Рядом сейчас</span>
             <span style={{ fontSize: 11, fontWeight: 700, color: "var(--color-primary)" }}>
-              {expanded ? "Свернуть" : "Все →"}
+              {expanded ? "Свернуть" : "Все"}
             </span>
           </div>
 
           {expanded ? (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: "0 14px 14px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: "0 14px 22px" }}>
               {offers?.map((offer) => (
                 <MiniCard
                   key={offer.id}
@@ -192,6 +214,9 @@ export function PhoneMockup() {
             </div>
           ) : null}
         </button>
+
+        {/* индикатор «домой» */}
+        <div style={homeBarStyle} aria-hidden="true" />
       </div>
     </div>
   );
@@ -328,55 +353,81 @@ function MiniCard({
 
 const frameStyle: CSSProperties = {
   width: "100%",
-  aspectRatio: "280 / 560",
-  // Металлический корпус вместо плоской заливки — градиент имитирует то, как
-  // свет скользит по титановому/алюминиевому ободу настоящего телефона.
-  background: "linear-gradient(160deg, #3f3f42 0%, #1c1c1e 40%, #030303 100%)",
-  borderRadius: 46,
-  padding: 9,
-  boxShadow: "0 30px 60px rgba(18,16,13,0.32), 0 2px 0 rgba(255,255,255,0.06) inset",
+  aspectRatio: "280 / 580",
+  // Плоский титановый обод: тонкая светлая грань + тёмный корпус, узкие равные рамки экрана (как у iPhone 15/16 Pro).
+  background: "linear-gradient(155deg, #4a4b4f 0%, #1b1b1d 38%, #0b0b0c 100%)",
+  borderRadius: 52,
+  padding: 6,
+  boxShadow:
+    "0 0 0 1.5px #5b5c61, 0 0 0 3px #17171a, 0 40px 70px -10px rgba(18,16,13,0.45), 0 2px 0 rgba(255,255,255,0.12) inset",
   position: "relative",
 };
 
 const sideButtonStyle: CSSProperties = {
   position: "absolute",
   width: 3,
-  background: "linear-gradient(90deg, #0a0a0a, #333)",
+  background: "linear-gradient(90deg, #2b2c2f, #5b5c61)",
   borderRadius: 2,
 };
 
 const islandStyle: CSSProperties = {
   position: "absolute",
-  top: 16,
+  top: 17,
   left: "50%",
   transform: "translateX(-50%)",
-  width: 76,
-  height: 22,
+  width: 70,
+  height: 20,
   background: "#000",
-  borderRadius: 14,
+  borderRadius: 999,
   zIndex: 3,
   display: "flex",
   alignItems: "center",
   justifyContent: "flex-end",
   paddingRight: 6,
-  boxShadow: "0 0 0 1px rgba(255,255,255,0.04) inset",
 };
 
 const cameraDotStyle: CSSProperties = {
   width: 7,
   height: 7,
   borderRadius: "50%",
-  background: "radial-gradient(circle at 35% 35%, #3a4a55, #0a0f12)",
+  background: "radial-gradient(circle at 35% 35%, #26405a, #05080b 70%)",
 };
 
 const screenStyle: CSSProperties = {
   position: "relative",
   width: "100%",
   height: "100%",
-  borderRadius: 38,
+  borderRadius: 46,
   overflow: "hidden",
   background: "var(--color-background)",
-  boxShadow: "0 0 0 1px rgba(0,0,0,0.05) inset",
+  boxShadow: "0 0 0 1px rgba(0,0,0,0.5)",
+};
+
+const statusBarStyle: CSSProperties = {
+  position: "absolute",
+  top: 15,
+  left: 26,
+  right: 24,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  fontSize: 11,
+  color: "#12100d",
+  zIndex: 2,
+  pointerEvents: "none",
+};
+
+const homeBarStyle: CSSProperties = {
+  position: "absolute",
+  bottom: 6,
+  left: "50%",
+  transform: "translateX(-50%)",
+  width: 84,
+  height: 4,
+  borderRadius: 999,
+  background: "var(--color-ink-muted)",
+  zIndex: 2,
+  pointerEvents: "none",
 };
 
 const glassGlareStyle: CSSProperties = {
@@ -388,7 +439,7 @@ const glassGlareStyle: CSSProperties = {
 
 const appHeaderStyle: CSSProperties = {
   position: "absolute",
-  top: 14,
+  top: 48,
   left: 16,
   right: 16,
   display: "flex",
@@ -408,11 +459,15 @@ const wordmarkChipStyle: CSSProperties = {
 };
 
 const bellDotStyle: CSSProperties = {
-  width: 22,
-  height: 22,
+  width: 28,
+  height: 28,
   borderRadius: "50%",
-  background: "var(--color-surface-elevated)",
-  border: "1px solid var(--color-border)",
+  background: "rgba(255, 253, 249, 0.75)",
+  backdropFilter: "blur(8px)",
+  boxShadow: "0 2px 8px rgba(18,16,13,0.12)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
 };
 
 const sheetStyle: CSSProperties = {
@@ -449,5 +504,5 @@ const sheetHeaderRow: CSSProperties = {
 };
 
 const miniCardRow: CSSProperties = {
-  padding: "0 14px 14px",
+  padding: "0 14px 22px",
 };

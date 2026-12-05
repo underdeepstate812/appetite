@@ -5,6 +5,7 @@
 Запуск: bash scripts/build-demo.sh && python3 qa/qa_demo_pages.py"""
 import os, re, subprocess, sys, time
 from playwright.sync_api import sync_playwright
+import qa_consent  # noqa: F401  (баннер о хранении данных не должен мешать кликам; в демо путь /appetite/web)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 if not os.environ.get("DEMO_URL") and not os.path.isfile(os.path.join(ROOT, "site", "index.html")):
