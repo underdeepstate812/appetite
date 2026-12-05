@@ -6,6 +6,7 @@ import { AddressField } from "./AddressField";
 import { businessesApi } from "../api/businesses";
 import { ApiError } from "../api/client";
 import { CATEGORY_LABELS } from "../constants";
+import { ChoiceGroup } from "./ChoiceGroup";
 
 interface OnboardBusinessModalProps {
   onClose: () => void;
@@ -64,16 +65,13 @@ export function OnboardBusinessModal({ onClose, onSaved }: OnboardBusinessModalP
           <input id="name" value={name} onChange={(event) => setName(event.target.value)} required />
         </div>
 
-        <div className="field">
-          <label htmlFor="category">Категория</label>
-          <select id="category" value={category} onChange={(event) => setCategory(event.target.value as OfferCategory)}>
-            {Object.values(OfferCategory).map((value) => (
-              <option key={value} value={value}>
-                {CATEGORY_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ChoiceGroup
+          id="category"
+          label="Категория"
+          value={category}
+          onChange={setCategory}
+          options={Object.values(OfferCategory).map((value) => ({ value, label: CATEGORY_LABELS[value] }))}
+        />
 
         <AddressField
           address={address}

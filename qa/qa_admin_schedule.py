@@ -129,16 +129,16 @@ try:
         check("пропуск из панели: дата зачёркнута, кнопка «вернуть»", page.locator("li", has_text=TAG + " растёт").first.get_by_role("button", name=re.compile("Вернуть выкладку")).count() == 1, label)
         # правка шаблона
         page.locator("li", has_text=TAG + " растёт").first.get_by_role("button", name="Изменить").click(); page.wait_for_selector("text=Шаблон автовыкладки")
-        check("форма шаблона: режим скидки, дни, время, состав", page.get_by_role("radio", name=re.compile("Растёт к концу")).is_checked() and page.locator("#sch-start").input_value() == due["pickupStartTime"] and page.locator("#sch-qty").input_value() == "4" and page.locator("#sch-ingredients").input_value() != "")
-        page.locator("#sch-qty").fill("7"); page.get_by_role("radio", name=re.compile("Фиксированная")).check(); page.get_by_role("button", name="Сохранить шаблон").click(); page.wait_for_timeout(1500)
+        check("форма шаблона: режим скидки, дни, время, состав", page.get_by_role("dialog").get_by_role("radio", name=re.compile("Растёт к концу")).is_checked() and page.locator("#sch-start").input_value() == due["pickupStartTime"] and page.locator("#sch-qty").input_value() == "4" and page.locator("#sch-ingredients").input_value() != "")
+        page.locator("#sch-qty").fill("7"); page.get_by_role("dialog").get_by_role("radio", name=re.compile("Фиксированная")).check(); page.get_by_role("button", name="Сохранить шаблон").click(); page.wait_for_timeout(1500)
         st, lst = api("GET", f"/offer-schedules?businessId={BID}", token=owner["accessToken"]); cur = next(x for x in lst if x["id"] == s2["id"])
         check("правка из кабинета сохранилась: 7 шт и фиксированная скидка", cur["quantityTotal"] == 7 and cur["discountMode"] == "FIXED", cur)
         # новый оффер с автоповтором
         page.get_by_role("button", name="+ Новый оффер").click(); page.wait_for_selector("text=Новый оффер")
         radios = page.get_by_role("radiogroup", name="Как меняется скидка").get_by_role("radio")
-        check("в форме оффера есть выбор режима скидки, по умолчанию «Растёт к концу самовывоза»", radios.count() == 2 and page.get_by_role("radio", name=re.compile("Растёт к концу самовывоза")).is_checked())
+        check("в форме оффера есть выбор режима скидки, по умолчанию «Растёт к концу самовывоза»", radios.count() == 2 and page.get_by_role("dialog").get_by_role("radio", name=re.compile("Растёт к концу самовывоза")).is_checked())
         check("подсказка со ступенями: −50% → −60% → −70%", re.search(r"−50%.*−60%.*−70%", page.locator("fieldset", has_text="Скидка со временем").inner_text(), re.S) is not None)
-        page.get_by_role("radio", name=re.compile("Фиксированная")).check()
+        page.get_by_role("dialog").get_by_role("radio", name=re.compile("Фиксированная")).check()
         check("при «Фиксированной» подпись поля — «Скидка, %» и подсказка «Всё время самовывоза»", page.locator("label[for=baseDiscount]").inner_text().strip() == "Скидка, %" and "Всё время самовывоза" in page.locator("fieldset", has_text="Скидка со временем").inner_text())
         check("блок «Повторять автоматически» скрыт, пока не включён", page.locator("#offer-repeat").count() == 1 and not page.locator("#offer-repeat").is_checked() and page.get_by_text("Дни недели").count() == 0)
         title = TAG + " форма"

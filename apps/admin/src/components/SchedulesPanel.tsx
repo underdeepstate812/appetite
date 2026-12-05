@@ -131,7 +131,7 @@ function ScheduleRow({ schedule, hoursProblem, busy, onToggle, onEdit, onRemove,
   const state = finished ? { label: "закончился", className: "badge-muted" } : schedule.isActive ? { label: "работает", className: "badge-success" } : { label: "на паузе", className: "badge-warning" };
 
   return (
-    <li style={{ border: "1px solid var(--color-border)", borderRadius: 12, padding: "12px 14px", opacity: schedule.isActive && !finished ? 1 : 0.85 }}>
+    <li style={{ background: "var(--color-field)", borderRadius: "4px 16px 4px 16px", padding: "14px 16px", opacity: schedule.isActive && !finished ? 1 : 0.85 }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -164,10 +164,10 @@ function ScheduleRow({ schedule, hoursProblem, busy, onToggle, onEdit, onRemove,
 
       {upcoming.length > 0 && !finished ? (
         <div style={{ marginTop: 10 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)", textTransform: "uppercase", letterSpacing: 0.6 }}>Ближайшие выкладки</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text-muted)" }}>Ближайшие выкладки</span>
           <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0, display: "flex", gap: 8, flexWrap: "wrap" }}>
             {upcoming.map((o) => (
-              <li key={o.date} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 6px 4px 10px", borderRadius: 999, background: o.skipped ? "var(--color-surface)" : "var(--color-primary-soft)", fontSize: 12.5, border: o.skipped ? "1px dashed var(--color-border)" : "1px solid transparent" }}>
+              <li key={o.date} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 6px 4px 10px", borderRadius: "3px 10px 3px 10px", background: o.skipped ? "var(--color-field-hover)" : "var(--color-primary-soft)", fontSize: 12.5, textDecoration: o.skipped ? "line-through" : "none" }}>
                 <span style={{ textDecoration: o.skipped ? "line-through" : "none", color: o.skipped ? "var(--color-text-muted)" : "var(--color-text)" }}>
                   {formatOccurrenceDate(o.pickupStart, tz)} · {formatClock(o.pickupStart, tz)}–{formatClock(o.pickupEnd, tz)}
                 </span>

@@ -37,34 +37,27 @@ export function Layout() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <AppetiteMark size={22} />
-            <p style={{ fontSize: 18, fontWeight: 800, color: "var(--color-text)" }}>Appetite</p>
+          <div className="admin-wordmark">
+            <AppetiteMark size={24} />
+            Appetite
           </div>
-          <p style={{ fontSize: 12, color: "var(--color-text-muted)", marginTop: 6 }}>
-            {isAdmin ? "Панель платформы" : "Панель бизнеса"}
-          </p>
+          <p className="admin-role">{isAdmin ? "Панель платформы" : "Панель бизнеса"}</p>
         </div>
         <nav className="admin-nav">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              style={({ isActive }) => ({
-                ...navLinkStyle,
-                background: isActive ? "var(--color-primary-soft)" : "transparent",
-                color: isActive ? "var(--color-primary)" : "var(--color-text)",
-                fontWeight: isActive ? 700 : 500,
-              })}
+              className={({ isActive }) => `admin-nav-link${isActive ? " is-active" : ""}`}
             >
-              <item.icon size={17} strokeWidth={2} aria-hidden="true" />
+              <item.icon size={18} strokeWidth={2} aria-hidden="true" />
               {item.label}
             </NavLink>
           ))}
         </nav>
         <div className="admin-sidebar-footer">
-          <p style={{ fontSize: 13, fontWeight: 600 }}>{isAdmin ? user?.name : (business?.name ?? user?.name)}</p>
-          <p className="admin-sidebar-email" style={{ fontSize: 12, color: "var(--color-text-muted)", marginTop: 2 }}>{user?.email}</p>
+          <p className="admin-sidebar-name">{isAdmin ? user?.name : (business?.name ?? user?.name)}</p>
+          <p className="admin-sidebar-email">{user?.email}</p>
           <button className="btn btn-secondary btn-sm admin-logout" onClick={() => void logout()}>
             Выйти
           </button>
@@ -76,15 +69,3 @@ export function Layout() {
     </div>
   );
 }
-
-const navLinkStyle: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: 10,
-  padding: "10px 12px",
-  borderRadius: "var(--radius-sm)",
-  textDecoration: "none",
-  fontSize: 14,
-  minHeight: 40,
-  whiteSpace: "nowrap",
-};

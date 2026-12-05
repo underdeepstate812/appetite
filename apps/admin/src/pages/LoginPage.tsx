@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
+import { AppetiteMark } from "../components/AppetiteMark";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -22,11 +23,20 @@ export function LoginPage() {
   };
 
   return (
-    <div style={wrapperStyle}>
-      <form onSubmit={(event) => void handleSubmit(event)} className="card stack" style={{ width: 360, padding: 32, gap: 16 }}>
+    <div className="login">
+      <form onSubmit={(event) => void handleSubmit(event)} className="card stack login-card">
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--color-primary)" }}>Appetite</h1>
-          <p style={{ fontSize: 14, color: "var(--color-text-muted)", marginTop: 4 }}>Вход для бизнеса и платформы</p>
+          <h1 className="login-brand">
+            <AppetiteMark size={30} />
+            Appetite
+          </h1>
+          <p className="login-lead">Вход для бизнеса и платформы</p>
+          <div className="login-heat" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
         </div>
 
         <div className="field">
@@ -48,7 +58,7 @@ export function LoginPage() {
 
         {error ? <p className="form-error">{error}</p> : null}
 
-        <button className="btn btn-primary" type="submit" disabled={isLoading} style={{ marginTop: 4 }}>
+        <button className="btn btn-primary" type="submit" disabled={isLoading} style={{ marginTop: 6, minHeight: 48 }}>
           {isLoading ? "Входим..." : "Войти"}
         </button>
 
@@ -61,11 +71,3 @@ export function LoginPage() {
     </div>
   );
 }
-
-const wrapperStyle: React.CSSProperties = {
-  minHeight: "100vh",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  background: "var(--color-surface)",
-};

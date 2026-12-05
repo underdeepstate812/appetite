@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { SCHEDULE_RULES, scheduleHoursProblem, upcomingOccurrences, validateScheduleTiming, type Business } from "@apetite/shared";
 import { DayChips } from "./DayChips";
 import { LEAD_OPTIONS, browserTimeZone, dateOf, describeDays, formatClock, formatOccurrenceDate, timeOf } from "../utils/schedule";
+import { ChoiceGroup } from "./ChoiceGroup";
 
 export interface RepeatState {
   enabled: boolean;
@@ -61,8 +62,8 @@ export function RepeatFields({ idPrefix, value, onChange, pickupStart, pickupEnd
   }, [value, error, pickupStartTime, pickupEndTime, timeZone, firstDate]);
 
   return (
-    <fieldset style={{ border: "1px solid var(--color-border)", borderRadius: 12, padding: "10px 14px 12px", margin: 0, minInlineSize: 0 }}>
-      <legend style={{ fontSize: 13, fontWeight: 700, padding: "0 6px" }}>Автовыкладка</legend>
+    <fieldset style={{ border: "none", borderTop: "1px solid var(--color-hairline)", padding: "10px 0 0", margin: 0, minInlineSize: 0 }}>
+      <legend style={{ fontSize: 13, fontWeight: 700, padding: "0 10px 0 0" }}>Автовыкладка</legend>
       <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
         <input
           id={`${idPrefix}-repeat`}
@@ -84,16 +85,13 @@ export function RepeatFields({ idPrefix, value, onChange, pickupStart, pickupEnd
           <DayChips idPrefix={idPrefix} value={value.daysOfWeek} onChange={(daysOfWeek) => onChange({ ...value, daysOfWeek })} />
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-            <div className="field">
-              <label htmlFor={`${idPrefix}-lead`}>Показывать на витрине</label>
-              <select id={`${idPrefix}-lead`} value={value.publishLeadMinutes} onChange={(event) => onChange({ ...value, publishLeadMinutes: Number(event.target.value) })}>
-                {LEAD_OPTIONS.map((option) => (
-                  <option key={option.minutes} value={option.minutes}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <ChoiceGroup
+              id={`${idPrefix}-lead`}
+              label="Показывать на витрине"
+              value={value.publishLeadMinutes}
+              onChange={(publishLeadMinutes) => onChange({ ...value, publishLeadMinutes })}
+              options={LEAD_OPTIONS.map((o) => ({ value: o.minutes, label: o.label }))}
+            />
             <div className="field">
               <label htmlFor={`${idPrefix}-ends`}>Повторять до (необязательно)</label>
               <input id={`${idPrefix}-ends`} type="date" value={value.endsOn} onChange={(event) => onChange({ ...value, endsOn: event.target.value })} />

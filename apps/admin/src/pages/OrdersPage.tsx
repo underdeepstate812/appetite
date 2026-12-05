@@ -54,7 +54,7 @@ export function OrdersPage() {
       ) : orders.length === 0 ? (
         <EmptyView label="Заказов пока нет" />
       ) : (
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="card" style={{ overflowX: "auto" }} role="region" aria-label="Таблица заказов" tabIndex={0}>
           <table className="table">
             <thead>
               <tr>
@@ -157,8 +157,10 @@ function OrderRow({ order, offer, onCompleted }: { order: Order; offer?: Offer; 
                   width: 84,
                   padding: "6px 10px",
                   borderRadius: "var(--radius-sm)",
-                  border: "1px solid var(--color-border)",
+                  border: "none",
+                  background: "var(--color-field)",
                   fontSize: 13,
+                  minHeight: 34,
                 }}
               />
               <button

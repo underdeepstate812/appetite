@@ -34,14 +34,13 @@ export function DayChips({ idPrefix, value, onChange }: { idPrefix: string; valu
               style={{
                 minWidth: 44,
                 minHeight: 40,
-                borderRadius: 10,
-                border: `1.5px solid ${on ? "var(--color-primary)" : "var(--color-border)"}`,
-                background: on ? "var(--color-primary)" : "var(--color-surface)",
+                borderRadius: "4px 12px 4px 12px",
+                border: "none",
+                background: on ? "var(--color-primary)" : "var(--color-field)",
                 color: on ? "var(--color-on-primary)" : "var(--color-text)",
                 fontWeight: 700,
                 fontSize: 13,
                 cursor: "pointer",
-                textTransform: "uppercase",
               }}
             >
               {label}

@@ -13,6 +13,8 @@ import { browserTimeZone, hoursBetween, timeOf } from "../utils/schedule";
 import { ApiError } from "../api/client";
 import { CATEGORY_LABELS } from "../constants";
 import { computeNetPayout, isInTrial } from "../utils/commission";
+import { ChoiceGroup } from "./ChoiceGroup";
+import { DiscountRangeAlert } from "./DiscountRangeAlert";
 
 interface OfferFormModalProps {
   business: Business;
@@ -215,16 +217,13 @@ export function OfferFormModal({ business, offer, onClose, onSaved, foodSuggesti
           <textarea id="description" value={description} onChange={(event) => setDescription(event.target.value)} />
         </div>
 
-        <div className="field">
-          <label htmlFor="category">Категория</label>
-          <select id="category" value={category} onChange={(event) => setCategory(event.target.value as OfferCategory)}>
-            {Object.values(OfferCategory).map((value) => (
-              <option key={value} value={value}>
-                {CATEGORY_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ChoiceGroup
+          id="category"
+          label="Категория"
+          value={category}
+          onChange={setCategory}
+          options={Object.values(OfferCategory).map((value) => ({ value, label: CATEGORY_LABELS[value] }))}
+        />
 
         {isEdit ? (
           <p style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
@@ -272,6 +271,8 @@ export function OfferFormModal({ business, offer, onClose, onSaved, foodSuggesti
             </span>
           </div>
         </div>
+
+        <DiscountRangeAlert value={baseDiscountPercent} />
 
         <DiscountModeFields idPrefix="offer" mode={discountMode} onChange={setDiscountMode} baseDiscountPercent={discountNum} />
 
@@ -360,13 +361,16 @@ export function OfferFormModal({ business, offer, onClose, onSaved, foodSuggesti
         {!isEdit ? <RepeatFields idPrefix="offer" value={repeat} onChange={setRepeat} pickupStart={pickupStart} pickupEnd={pickupEnd} business={business} /> : null}
 
         {isEdit ? (
-          <div className="field">
-            <label htmlFor="status">Статус</label>
-            <select id="status" value={status} onChange={(event) => setStatus(event.target.value as OfferStatus)}>
-              <option value={OfferStatus.ACTIVE}>Активен</option>
-              <option value={OfferStatus.ARCHIVED}>В архиве</option>
-            </select>
-          </div>
+          <ChoiceGroup
+            id="status"
+            label="Статус"
+            value={status}
+            onChange={setStatus}
+            options={[
+              { value: OfferStatus.ACTIVE, label: "Активен" },
+              { value: OfferStatus.ARCHIVED, label: "В архиве" },
+            ]}
+          />
         ) : null}
 
         {error ? <p className="form-error">{error}</p> : null}

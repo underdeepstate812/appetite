@@ -2,6 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles/global.css";
+import { installPointerFx } from "./utils/pointerFx";
+
+installPointerFx();
 
 /** Демо-режим для GitHub Pages: см. apps/web/src/main.tsx. */
 async function start() {

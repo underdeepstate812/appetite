@@ -4,6 +4,8 @@ import { DISCOUNT_RULES, DiscountMode, OfferCategory, closingTimeAt, type Busine
 import { offersApi } from "../api/offers";
 import { ApiError } from "../api/client";
 import { computeNetPayout, isInTrial } from "../utils/commission";
+import { ChoiceGroup } from "./ChoiceGroup";
+import { DiscountRangeAlert, discountRangeProblem } from "./DiscountRangeAlert";
 import { OfferPhotoField } from "./OfferPhotoField";
 import { FoodInfoFields, type FoodInfoSuggestion } from "./FoodInfoFields";
 import { EMPTY_FOOD_INFO, foodInfoError, foodInfoRequest, toLocalInput, type FoodInfoState } from "../utils/foodInfo";
@@ -44,6 +46,11 @@ export function QuickOfferCreate({ business, onCreated, foodSuggestions }: Quick
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    const discountProblem = discountRangeProblem(discountPercent);
+    if (discountProblem) {
+      setError(discountProblem);
+      return;
+    }
     const foodError = foodInfoError(OfferCategory.FOOD, foodInfo, toLocalInput(new Date(Date.now() + 2 * 60 * 60 * 1000)));
     if (foodError) {
       setError(foodError);
@@ -101,13 +108,11 @@ export function QuickOfferCreate({ business, onCreated, foodSuggestions }: Quick
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="card" style={quickCardStyle}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={iconChipStyle}>
-          <Zap size={15} strokeWidth={2.2} color="var(--color-primary)" aria-hidden="true" />
-        </span>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+        <Zap size={18} strokeWidth={2.2} color="var(--color-ember)" aria-hidden="true" style={{ flexShrink: 0, marginTop: 3 }} />
         <div>
-          <p style={{ fontSize: 13, fontWeight: 700, color: "var(--color-primary)" }}>Быстрое создание</p>
-          <p style={{ fontSize: 12, color: "var(--color-text-muted)", marginTop: 1 }}>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em" }}>Быстрое создание</p>
+          <p style={{ fontSize: 13, color: "var(--color-text-muted)", marginTop: 4, maxWidth: 640, lineHeight: 1.45 }}>
             Категория «Еда», 1 шт, самовывоз в ближайшие 2 часа — остальное поменяешь при необходимости. Состав и аллергены обязательны: покупатель видит их до оплаты
           </p>
         </div>
@@ -149,12 +154,17 @@ export function QuickOfferCreate({ business, onCreated, foodSuggestions }: Quick
             required
           />
         </div>
-        <div className="field" style={{ flex: "1 1 150px" }}>
-          <label htmlFor="quick-mode">Как меняется</label>
-          <select id="quick-mode" value={discountMode} onChange={(event) => setDiscountMode(event.target.value as DiscountMode)}>
-            <option value={DiscountMode.DYNAMIC}>Растёт к концу</option>
-            <option value={DiscountMode.FIXED}>Фиксированная</option>
-          </select>
+        <div style={{ flex: "2 1 300px" }}>
+          <ChoiceGroup
+            id="quick-mode"
+            label="Как меняется"
+            value={discountMode}
+            onChange={setDiscountMode}
+            options={[
+              { value: DiscountMode.DYNAMIC, label: "Растёт к концу" },
+              { value: DiscountMode.FIXED, label: "Фиксированная" },
+            ]}
+          />
         </div>
         <div className="field" style={{ flex: "1 1 100px" }}>
           <label htmlFor="quick-weight">Вес, кг</label>
@@ -172,6 +182,8 @@ export function QuickOfferCreate({ business, onCreated, foodSuggestions }: Quick
           {saving ? "Публикуем..." : photoBusy ? "Загружаем фото..." : justCreated ? "Готово ✓" : "Опубликовать"}
         </button>
       </div>
+
+      <DiscountRangeAlert value={discountPercent} />
 
       <FoodInfoFields idPrefix="quick" category={OfferCategory.FOOD} value={foodInfo} onChange={setFoodInfo} pickupEnd={quickPickupEnd()} compact suggestions={foodSuggestions} />
 
@@ -201,11 +213,10 @@ export function QuickOfferCreate({ business, onCreated, foodSuggestions }: Quick
 }
 
 const quickCardStyle = {
-  padding: "18px 20px",
+  padding: "24px 26px 26px",
   display: "flex",
   flexDirection: "column" as const,
-  gap: 14,
-  border: "1.5px solid var(--color-primary-soft)",
+  gap: 18,
 };
 
 const rowStyle = {
@@ -213,15 +224,4 @@ const rowStyle = {
   gap: 12,
   flexWrap: "wrap" as const,
   alignItems: "flex-end",
-};
-
-const iconChipStyle = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: 30,
-  height: 30,
-  borderRadius: "50%",
-  background: "var(--color-primary-soft)",
-  flexShrink: 0,
 };

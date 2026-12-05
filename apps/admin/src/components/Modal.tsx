@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from "react";
+import { X } from "lucide-react";
 
 interface ModalProps {
   title: string;
@@ -17,12 +18,12 @@ export function Modal({ title, onClose, children }: ModalProps) {
   }, [onClose]);
 
   return (
-    <div style={overlayStyle} onClick={onClose}>
-      <div className="card" style={panelStyle} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
-        <div style={headerStyle}>
-          <h2 id={titleId} style={{ fontSize: 18, fontWeight: 700 }}>{title}</h2>
-          <button className="btn btn-secondary btn-sm" onClick={onClose} aria-label="Закрыть">
-            ✕
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="card modal-panel" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
+        <div className="modal-head">
+          <h2 id={titleId} className="modal-title">{title}</h2>
+          <button className="modal-close" onClick={onClose} aria-label="Закрыть">
+            <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         {children}
@@ -30,29 +31,3 @@ export function Modal({ title, onClose, children }: ModalProps) {
     </div>
   );
 }
-
-const overlayStyle: React.CSSProperties = {
-  position: "fixed",
-  inset: 0,
-  background: "rgba(26, 26, 26, 0.4)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: 16,
-  zIndex: 100,
-};
-
-const panelStyle: React.CSSProperties = {
-  width: "100%",
-  maxWidth: 480,
-  maxHeight: "90vh",
-  overflowY: "auto",
-  padding: 24,
-};
-
-const headerStyle: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  marginBottom: 16,
-};

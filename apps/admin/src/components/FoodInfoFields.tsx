@@ -162,10 +162,10 @@ export function FoodInfoFields({ idPrefix, category, value, onChange, pickupEnd,
   );
 }
 
-const fieldsetStyle = { border: "1px solid var(--color-border)", borderRadius: 12, padding: "10px 14px 12px", display: "flex", flexDirection: "column" as const, gap: 10, minInlineSize: 0 };
-const legendStyle = { fontSize: 13, fontWeight: 700, padding: "0 6px", color: "var(--color-text)" };
+const fieldsetStyle = { border: "none", borderTop: "1px solid var(--color-hairline)", borderRadius: 0, margin: 0, padding: "10px 0 0", display: "flex", flexDirection: "column" as const, gap: 10, minInlineSize: 0 };
+const legendStyle = { fontSize: 13, fontWeight: 700, padding: "0 10px 0 0", color: "var(--color-text)" };
 const labelRowStyle = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" as const };
-const suggestStyle = { fontSize: 12, padding: "4px 8px", borderRadius: 8, border: "1px solid var(--color-border)", background: "var(--color-surface)", maxWidth: 220, width: "auto" };
+const suggestStyle = { fontSize: 12, padding: "4px 8px", borderRadius: "3px 10px 3px 10px", border: "none", background: "var(--color-field)", maxWidth: 220, width: "auto" };
 const rowStyle = { display: "flex", gap: 12, flexWrap: "wrap" as const, alignItems: "flex-start" };
 const triggerStyle = (filled: boolean) => ({
   display: "flex",
@@ -175,17 +175,17 @@ const triggerStyle = (filled: boolean) => ({
   width: "100%",
   minHeight: 44,
   padding: "0 12px",
-  borderRadius: 10,
-  border: `1.5px solid ${filled ? "var(--color-primary)" : "var(--color-border)"}`,
-  background: filled ? "var(--color-primary-soft)" : "var(--color-surface)",
+  borderRadius: "10px 14px 10px 14px",
+  border: "none",
+  background: filled ? "var(--color-primary-soft)" : "var(--color-field)",
   color: filled ? "var(--color-text)" : "var(--color-text-muted)",
   fontSize: 14,
   cursor: "pointer",
   textAlign: "left" as const,
 });
-const panelStyle = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 4, marginTop: 6, padding: 8, border: "1px solid var(--color-border)", borderRadius: 12, background: "var(--color-surface)", maxHeight: 340, overflowY: "auto" as const };
+const panelStyle = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 4, marginTop: 6, padding: 8, border: "none", borderRadius: "6px 16px 6px 16px", background: "var(--color-field)", maxHeight: 340, overflowY: "auto" as const };
 const optionStyle = (selected: boolean) => ({ display: "flex", alignItems: "center", gap: 8, minHeight: 36, padding: "4px 8px", borderRadius: 8, fontSize: 13.5, cursor: "pointer", background: selected ? "var(--color-primary-soft)" : "transparent" });
 const checkStyle = { width: 16, height: 16, padding: 0, margin: 0, flexShrink: 0, accentColor: "var(--color-primary)" };
 const chipsStyle = { display: "flex", flexWrap: "wrap" as const, gap: 6, margin: 0, padding: 0, listStyle: "none" };
-const chipStyle = { display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 4px 3px 10px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, background: "var(--color-primary-soft)", color: "var(--color-primary)" };
+const chipStyle = { display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 4px 3px 10px", borderRadius: "3px 10px 3px 10px", fontSize: 12.5, fontWeight: 600, background: "var(--color-primary-soft)", color: "var(--color-primary)" };
 const chipRemoveStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, padding: 0, border: "none", borderRadius: "50%", background: "transparent", color: "inherit", cursor: "pointer" };

@@ -115,7 +115,7 @@ export function OffersPage() {
       ) : offers.length === 0 ? (
         <EmptyView label="Офферов пока нет — создай первый" />
       ) : (
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="card" style={{ overflowX: "auto" }} role="region" aria-label="Таблица офферов" tabIndex={0}>
           <table className="table">
             <thead>
               <tr>
@@ -164,14 +164,14 @@ export function OffersPage() {
                   </td>
                   <td>
                     −{offer.discountPercent}%
-                    <span style={{ display: "block", fontSize: 11, color: "var(--color-text-muted)" }}>
+                    <span style={{ display: "block", fontSize: 12, color: "var(--color-text-muted)" }}>
                       {offer.discountMode === DiscountMode.FIXED ? "фиксированная" : "растёт к концу"}
                     </span>
                   </td>
                   <td>
                     {computeNetPayout(offer.discountedPrice / 100, business).toFixed(0)} ₽
                     {isInTrial(business) ? (
-                      <span style={{ display: "block", fontSize: 11, color: "var(--color-text-muted)" }}>без комиссии</span>
+                      <span style={{ display: "block", fontSize: 12, color: "var(--color-text-muted)" }}>без комиссии</span>
                     ) : null}
                   </td>
                   <td>

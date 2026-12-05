@@ -38,10 +38,7 @@ export function PlatformBusinessesPage() {
   return (
     <div className="stack" style={{ gap: 20 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <h1 style={{ fontSize: 24, fontWeight: 800 }}>Заведения</h1>
-          <p style={{ color: "var(--color-text-muted)", marginTop: 4, fontSize: 14 }}>Модерация и комиссия</p>
-        </div>
+        <h1 style={{ fontSize: 24, fontWeight: 800 }}>Заведения</h1>
         <button className="btn btn-primary" onClick={() => setShowOnboard(true)}>
           + Онбординг заведения
         </button>
@@ -56,7 +53,7 @@ export function PlatformBusinessesPage() {
       ) : businesses.length === 0 ? (
         <EmptyView label="Заведений пока нет" />
       ) : (
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="card" style={{ overflowX: "auto" }} role="region" aria-label="Таблица заведений" tabIndex={0}>
           <table className="table">
             <thead>
               <tr>
@@ -143,8 +140,10 @@ function BusinessRow({
                   width: 60,
                   padding: "6px 8px",
                   borderRadius: "var(--radius-sm)",
-                  border: "1px solid var(--color-border)",
+                  border: "none",
+                  background: "var(--color-field)",
                   fontSize: 13,
+                  minHeight: 34,
                 }}
               />
               <span style={{ fontSize: 13 }}>%</span>
@@ -170,7 +169,7 @@ function BusinessRow({
               {business.commissionPercent}%
             </button>
             {inTrial ? (
-              <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
+              <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
                 пробный период до {formatDate(business.trialEndsAt!)}
               </span>
             ) : null}
@@ -182,7 +181,7 @@ function BusinessRow({
       <td>
         <span style={{ fontWeight: 600 }}>{(business.platformFee / 100).toFixed(0)} ₽</span>
         {inTrial ? (
-          <span style={{ display: "block", fontSize: 11, color: "var(--color-text-muted)" }}>подключение бесплатно</span>
+          <span style={{ display: "block", fontSize: 12, color: "var(--color-text-muted)" }}>подключение бесплатно</span>
         ) : null}
       </td>
       <td>

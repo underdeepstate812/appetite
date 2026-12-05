@@ -37,9 +37,11 @@ export function DiscountModeFields({ idPrefix, mode, onChange, baseDiscountPerce
                 gap: 10,
                 alignItems: "flex-start",
                 padding: "10px 12px",
-                borderRadius: 12,
-                border: `1.5px solid ${selected ? "var(--color-primary)" : "var(--color-border)"}`,
-                background: selected ? "var(--color-primary-soft)" : "var(--color-surface)",
+                borderRadius: "4px 14px 4px 14px",
+                border: "none",
+                boxShadow: selected ? "inset 0 0 0 2px var(--color-primary)" : "none",
+                transition: "box-shadow .2s ease, background-color .2s ease",
+                background: selected ? "var(--color-primary-soft)" : "var(--color-field)",
                 cursor: "pointer",
               }}
             >

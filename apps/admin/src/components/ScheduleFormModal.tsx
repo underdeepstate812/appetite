@@ -10,6 +10,8 @@ import { ApiError } from "../api/client";
 import { CATEGORY_LABELS } from "../constants";
 import { toLocalInput, type FoodInfoState } from "../utils/foodInfo";
 import { LEAD_OPTIONS, browserTimeZone, hoursBetween } from "../utils/schedule";
+import { ChoiceGroup } from "./ChoiceGroup";
+import { DiscountRangeAlert } from "./DiscountRangeAlert";
 
 interface ScheduleFormModalProps {
   business: Business;
@@ -124,16 +126,13 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
           <label htmlFor="sch-description">Описание (необязательно)</label>
           <textarea id="sch-description" value={description} onChange={(event) => setDescription(event.target.value)} />
         </div>
-        <div className="field">
-          <label htmlFor="sch-category">Категория</label>
-          <select id="sch-category" value={category} onChange={(event) => setCategory(event.target.value as OfferCategory)}>
-            {Object.values(OfferCategory).map((value) => (
-              <option key={value} value={value}>
-                {CATEGORY_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ChoiceGroup
+          id="sch-category"
+          label="Категория"
+          value={category}
+          onChange={setCategory}
+          options={Object.values(OfferCategory).map((value) => ({ value, label: CATEGORY_LABELS[value] }))}
+        />
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
           <div className="field">
@@ -145,6 +144,7 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
             <input id="sch-discount" type="number" min={DISCOUNT_RULES.MIN_BASE_PERCENT} max={DISCOUNT_RULES.MAX_PERCENT} step="1" value={discount} onChange={(event) => setDiscount(event.target.value)} required />
           </div>
         </div>
+        <DiscountRangeAlert value={discount} />
         <DiscountModeFields idPrefix="sch" mode={mode} onChange={setMode} baseDiscountPercent={Number(discount)} />
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
@@ -168,16 +168,7 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
             <label htmlFor="sch-end">до</label>
             <input id="sch-end" type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} required />
           </div>
-          <div className="field">
-            <label htmlFor="sch-lead">На витрине</label>
-            <select id="sch-lead" value={lead} onChange={(event) => setLead(Number(event.target.value))}>
-              {LEAD_OPTIONS.map((option) => (
-                <option key={option.minutes} value={option.minutes}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <ChoiceGroup id="sch-lead" label="На витрине" value={lead} onChange={setLead} options={LEAD_OPTIONS.map((o) => ({ value: o.minutes, label: o.label }))} />
         </div>
         <span className="field-hint" style={{ marginTop: -6 }}>
           Время — по часовому поясу {schedule.timezone}. Если «до» не позже «с» — самовывоз заканчивается на следующие сутки (окно от {SCHEDULE_RULES.MIN_WINDOW_MINUTES} минут до {SCHEDULE_RULES.MAX_WINDOW_HOURS} часов).
