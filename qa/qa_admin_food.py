@@ -104,7 +104,7 @@ try:
         check("категория «Цветы»: блок состава скрывается — он цветам не нужен", dlg.get_by_text("Состав и срок годности").count() == 0)
         dlg.locator("label[for=category-FOOD]").click(); page.wait_for_timeout(200)
         check("обратно «Еда»: блок возвращается", dlg.get_by_text("Состав и срок годности").count() == 1)
-        dlg.locator("#offer-allergens").click(); dlg.get_by_role("checkbox", name="Молоко и лактоза", exact=True).uncheck(); page.keyboard.press("Escape"); dlg.locator("#offer-ingredients").fill("Лаваш, говядина"); dlg.locator("#offer-best-before").fill(page.evaluate("document.querySelector('#pickupEnd').value").replace(":00", ":00"))
+        dlg.locator("#offer-allergens").click(); dlg.get_by_role("checkbox", name="Молоко и лактоза", exact=True).uncheck(); page.keyboard.press("Escape"); dlg.locator("#offer-ingredients").fill("Лаваш, говядина"); dlg.locator("#offer-best-before").fill(__import__("qa_pickup").read_window(page)[1].strftime("%Y-%m-%dT%H:%M"))
         dlg.get_by_role("button", name="Сохранить").click(); page.wait_for_selector("[role=dialog]", state="detached", timeout=8000)
         st, got = api("GET", "/offers/" + created[0])
         check("правка сохранена: новый состав и аллергены", got["ingredients"] == "Лаваш, говядина" and got["allergens"] == ["gluten"], got)

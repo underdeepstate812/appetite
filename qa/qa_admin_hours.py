@@ -106,12 +106,12 @@ try:
         created_schedules.append(s_due["id"])
         set_hours(hours_now(OPEN, now + timedelta(minutes=30)))  # закрытие раньше конца окна шаблона
         st, res = api("POST", "/scheduler/run-schedules", token=admin["accessToken"])
-        st, lst = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)
+        st, lst = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)
         check("автовыкладка не создала оффер, выходящий за закрытие", not [x for x in lst["items"] if x["title"] == f"{TAG} шаблон-к-выкладке"], res)
         check("в итоге прогона видно число пропущенных из-за часов работы", isinstance(res, dict) and res.get("skippedOutsideHours", 0) >= 1, res)
         set_hours(hours_now(OPEN, CLOSE))
         api("POST", "/scheduler/run-schedules", token=admin["accessToken"])
-        st, lst = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT); mine = [x for x in lst["items"] if x["title"] == f"{TAG} шаблон-к-выкладке"]; created_offers += [x["id"] for x in mine]
+        st, lst = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT); mine = [x for x in lst["items"] if x["title"] == f"{TAG} шаблон-к-выкладке"]; created_offers += [x["id"] for x in mine]
         check("вернули нормальные часы — тот же шаблон выкладывается", len(mine) == 1, mine)
 
     # ---------- null снимает ограничение ----------
@@ -147,15 +147,15 @@ try:
         page.get_by_role("button", name="+ Новый оффер").click(); page.wait_for_selector("text=Новый оффер")
         check("в форме оффера есть подсказка про часы работы в этот день", "Часы работы в этот день" in page.get_by_test_id("window-hint").inner_text(), page.get_by_test_id("window-hint").inner_text())
         page.fill("#title", TAG + " форма"); page.fill("#price", "400"); page.fill("#weight", "0.3"); page.fill("#quantity", "3")
-        loc = lambda dt: dt.strftime("%Y-%m-%dT%H:%M")
-        page.fill("#pickupStart", loc(now)); page.fill("#pickupEnd", loc(now + timedelta(hours=6)))
+        from qa_pickup import set_window
+        set_window(page, now, now + timedelta(hours=6))
         page.fill("#offer-ingredients", "Тесто"); page.locator("#offer-allergens").click(); page.get_by_role("checkbox", name="Аллергенов нет", exact=True).check(); page.keyboard.press("Escape")
         page.get_by_role("button", name="Сохранить").click(); page.wait_for_timeout(700)
         err = page.locator(".form-error").all_inner_texts()
         check("конец после закрытия: форма не уходит на сервер и говорит «закрывается в HH:MM»", any(f"закрывается в {hm(now + timedelta(hours=3))}" in e for e in err), err)
-        check("…оффер не создан", not [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)[1]["items"] if x["title"] == TAG + " форма"])
-        page.fill("#pickupEnd", loc(now + timedelta(hours=2))); page.get_by_role("button", name="Сохранить").click(); page.wait_for_timeout(1500)
-        mine = [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)[1]["items"] if x["title"] == TAG + " форма"]; created_offers += [x["id"] for x in mine]
+        check("…оффер не создан", not [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)[1]["items"] if x["title"] == TAG + " форма"])
+        set_window(page, now, now + timedelta(hours=2)); page.get_by_role("button", name="Сохранить").click(); page.wait_for_timeout(1500)
+        mine = [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)[1]["items"] if x["title"] == TAG + " форма"]; created_offers += [x["id"] for x in mine]
         check("окно внутри часов — оффер создан из формы", len(mine) == 1, mine)
         page.screenshot(path=f"{OUT}/admin_hours_form_error.png")
 
@@ -165,7 +165,7 @@ try:
         page.fill("#quick-title", TAG + " быстро"); page.fill("#quick-price", "500"); page.fill("#quick-weight", "0.4"); page.fill("#quick-ingredients", "Лаваш, курица")
         page.locator("#quick-allergens").click(); page.get_by_role("checkbox", name="Аллергенов нет", exact=True).check(); page.keyboard.press("Escape")
         page.get_by_role("button", name="Опубликовать").click(); page.wait_for_timeout(1800)
-        quick = [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)[1]["items"] if x["title"] == TAG + " быстро"]; created_offers += [x["id"] for x in quick]
+        quick = [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)[1]["items"] if x["title"] == TAG + " быстро"]; created_offers += [x["id"] for x in quick]
         end_ok = bool(quick) and abs((datetime.fromisoformat(quick[0]["pickupEnd"].replace("Z", "+00:00")) - (now + timedelta(minutes=70)).astimezone(timezone.utc)).total_seconds()) < 90
         check("быстрое создание: конец окна обрезан по закрытию (≈ через 70 минут, а не 2 часа)", end_ok, quick[:1] and quick[0]["pickupEnd"])
         set_hours(hours_now(OPEN - timedelta(hours=10), OPEN - timedelta(hours=4)))  # сейчас закрыто
@@ -173,7 +173,7 @@ try:
         page.fill("#quick-title", TAG + " закрыто"); page.fill("#quick-price", "500"); page.fill("#quick-weight", "0.4"); page.fill("#quick-ingredients", "Лаваш, курица")
         page.locator("#quick-allergens").click(); page.get_by_role("checkbox", name="Аллергенов нет", exact=True).check(); page.keyboard.press("Escape")
         page.get_by_role("button", name="Опубликовать").click(); page.wait_for_timeout(800)
-        check("быстрое создание, когда заведение закрыто: понятный отказ, оффер не создан", page.get_by_text("Сейчас заведение закрыто").count() == 1 and not [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)[1]["items"] if x["title"] == TAG + " закрыто"])
+        check("быстрое создание, когда заведение закрыто: понятный отказ, оффер не создан", page.get_by_text("Сейчас заведение закрыто").count() == 1 and not [x for x in api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)[1]["items"] if x["title"] == TAG + " закрыто"])
         check("и карточка часов говорит «Сейчас закрыто»", "Сейчас закрыто" in page.get_by_test_id("working-hours-card").inner_text())
 
         # предупреждение у шаблона, не влезающего в часы
@@ -185,7 +185,7 @@ try:
         b.close()
 finally:
     for sid in created_schedules: api("DELETE", f"/offer-schedules/{sid}", token=OT)
-    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)
+    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)
     for x in (d["items"] if st == 200 else []):
         if x["title"].startswith(TAG): api("DELETE", f"/offers/{x['id']}", token=OT)
     api("PUT", f"/businesses/{BID}/working-hours", {"workingHours": ORIGINAL}, OT)  # вернуть исходные часы заведения

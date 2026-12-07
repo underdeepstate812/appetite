@@ -7,6 +7,8 @@ export interface ListOffersQuery {
   status?: OfferStatus;
   page?: number;
   pageSize?: number;
+  /** По концу самовывоза: asc — ближайшие первыми (по умолчанию), desc — новые и будущие первыми. */
+  order?: "asc" | "desc";
 }
 
 export interface CreateOfferRequest {

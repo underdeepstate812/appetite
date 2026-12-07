@@ -18,13 +18,14 @@ export function describeDays(days: number[]): string {
   return sorted.map((d) => DAY_SHORT[d - 1]).join(", ");
 }
 
-export const LEAD_OPTIONS: { minutes: number; label: string }[] = [
-  { minutes: 0, label: "в момент начала самовывоза" },
-  { minutes: 60, label: "за 1 час" },
-  { minutes: 180, label: "за 3 часа" },
-  { minutes: 360, label: "за 6 часов" },
-  { minutes: 720, label: "за 12 часов (накануне вечером)" },
-  { minutes: 1440, label: "за сутки" },
+/** label — для текста («на витрине за 3 часа»), short — для компактных кнопок выбора. */
+export const LEAD_OPTIONS: { minutes: number; label: string; short: string }[] = [
+  { minutes: 0, label: "в момент начала самовывоза", short: "в начале" },
+  { minutes: 60, label: "за 1 час", short: "за 1 ч" },
+  { minutes: 180, label: "за 3 часа", short: "за 3 ч" },
+  { minutes: 360, label: "за 6 часов", short: "за 6 ч" },
+  { minutes: 720, label: "за 12 часов (накануне вечером)", short: "за 12 ч" },
+  { minutes: 1440, label: "за сутки", short: "за сутки" },
 ];
 
 /** Время «ЧЧ:ММ» из значения <input type="datetime-local">. */

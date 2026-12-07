@@ -81,12 +81,12 @@ export function WorkingHoursModal({ initial, timeZone, onClose }: { initial: Wor
         <p style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
           Заведение закрывается — и предложение заканчивается. Самовывоз каждого оффера обязан уложиться в эти часы ({timeZone}).
         </p>
-        <div role="group" aria-label="Часы работы по дням" className="stack" style={{ gap: 8 }}>
+        <div role="group" aria-label="Часы работы по дням" className="hours-list">
           {WORKING_DAY_KEYS.map((key, index) => {
             const day = hours[key];
             return (
-              <div key={key} data-day={key} style={{ display: "grid", gridTemplateColumns: "minmax(110px, 140px) 1fr", alignItems: "center", gap: 10 }}>
-                <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 600, fontSize: 14 }}>
+              <div key={key} data-day={key} className="hours-row">
+                <label className={`hours-day${index >= 5 ? " is-weekend" : ""}`}>
                   <input
                     type="checkbox"
                     checked={!!day}
@@ -96,18 +96,18 @@ export function WorkingHoursModal({ initial, timeZone, onClose }: { initial: Wor
                   {WEEKDAY_SHORT[index]}
                 </label>
                 {day ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <input type="time" value={day.open} onChange={(event) => patchDay(key, { ...day, open: event.target.value })} aria-label={`${DAY_NAMES[index]}: открытие`} required style={{ width: 110 }} />
-                    <span aria-hidden="true">—</span>
-                    <input type="time" value={day.close} onChange={(event) => patchDay(key, { ...day, close: event.target.value })} aria-label={`${DAY_NAMES[index]}: закрытие`} required style={{ width: 110 }} />
+                  <div className="hours-times">
+                    <input type="time" value={day.open} onChange={(event) => patchDay(key, { ...day, open: event.target.value })} aria-label={`${DAY_NAMES[index]}: открытие`} required />
+                    <span className="hours-dash" aria-hidden="true" />
+                    <input type="time" value={day.close} onChange={(event) => patchDay(key, { ...day, close: event.target.value })} aria-label={`${DAY_NAMES[index]}: закрытие`} required />
                     {isAllDay(day) ? (
-                      <span className="badge badge-success">круглосуточно</span>
+                      <span className="badge badge-success hours-note">круглосуточно</span>
                     ) : day.close < day.open ? (
-                      <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>до {day.close} следующего дня</span>
+                      <span className="hours-note">до {day.close} следующего дня</span>
                     ) : null}
                   </div>
                 ) : (
-                  <span style={{ fontSize: 13, color: "var(--color-text-muted)" }}>выходной</span>
+                  <span className="hours-off">выходной</span>
                 )}
               </div>
             );
@@ -123,8 +123,8 @@ export function WorkingHoursModal({ initial, timeZone, onClose }: { initial: Wor
         </div>
         <p style={{ fontSize: 12, color: "var(--color-text-muted)" }}>Закрытие раньше открытия — работаем за полночь (например, 18:00–02:00). Одинаковое время — круглосуточно.</p>
         {error ? <p role="alert" className="form-error">{error}</p> : null}
-        <div style={{ display: "flex", gap: 8 }}>
-          <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Сохраняем..." : "Сохранить часы работы"}</button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="submit" className="btn btn-primary" disabled={saving} style={{ flex: "1 1 auto" }}>{saving ? "Сохраняем..." : "Сохранить часы работы"}</button>
           <button type="button" className="btn btn-secondary" onClick={onClose}>Отмена</button>
         </div>
       </form>

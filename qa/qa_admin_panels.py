@@ -84,7 +84,8 @@ def food(page):
 def best_before_after_end(page):
     """«Годен до» не раньше конца самовывоза (min у поля): после смены конца сдвигаем срок на сутки позже него."""
     from datetime import datetime, timedelta
-    end = datetime.strptime(page.locator("#pickupEnd").input_value(), "%Y-%m-%dT%H:%M")
+    from qa_pickup import read_window
+    end = read_window(page)[1]
     page.locator("#offer-best-before").fill((end + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"))
 
 with sync_playwright() as p:
@@ -103,10 +104,12 @@ with sync_playwright() as p:
     page.locator("form").last.evaluate("f => f.requestSubmit()"); page.wait_for_timeout(500)
     check("[biz] цена 0 не проходит валидацию (POST не ушёл)", ("POST", "/offers") not in st["calls"])
     page.locator("#price").fill("800")
-    start = page.locator("#pickupStart").input_value(); page.locator("#pickupEnd").fill(start[:11] + "00:01" if start[11:16] > "00:01" else start)
+    from qa_pickup import read_window
+    start = read_window(page)[0]
+    page.locator("#pickup-end").fill(start.strftime("%H:%M"))  # конец = начало: по правилу «до не позже с» это следующие сутки, окно 24 ч — дольше допустимых 12
     page.locator("form").last.evaluate("f => f.requestSubmit()"); page.wait_for_timeout(700)
-    check("[biz] окно самовывоза с концом раньше начала не отправляется, ошибка видна", ("POST", "/offers") not in st["calls"] and "должен быть позже начала" in body(page), "форма отправила оффер с pickupEnd < pickupStart")
-    page.locator("#pickupEnd").fill((__import__("datetime").datetime.strptime(start, "%Y-%m-%dT%H:%M") + __import__("datetime").timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")); best_before_after_end(page)  # окно оффера — не длиннее 12 ч, конец в пределах суток
+    check("[biz] окно самовывоза длиннее 12 часов не отправляется, ошибка видна", ("POST", "/offers") not in st["calls"] and "не длиннее 12 часов" in body(page), "форма отправила оффер с окном в 24 часа")
+    page.locator("#pickup-end").fill((start + __import__("datetime").timedelta(hours=3)).strftime("%H:%M")); best_before_after_end(page)  # окно оффера — не длиннее 12 ч, конец в пределах суток
     page.locator("form").last.evaluate("f => f.requestSubmit()"); page.wait_for_timeout(900)
     check("[biz] валидная форма создаёт оффер (POST) и он появляется в списке", ("POST", "/offers") in st["calls"] and "Тестовый оффер" in body(page), str(st["calls"][-4:]))
     st["mode"]["create_fails"] = True

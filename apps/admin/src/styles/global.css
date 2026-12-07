@@ -215,6 +215,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .field label,
@@ -226,7 +227,8 @@ button {
 
 .field input,
 .field select,
-.field textarea {
+.field textarea,
+.hours-times input {
   font: inherit;
   padding: 10px 14px;
   border-radius: var(--radius-sm) 14px var(--radius-sm) 14px;
@@ -234,6 +236,7 @@ button {
   background: var(--color-field);
   color: var(--color-text);
   min-height: 44px;
+  width: 100%;
   min-width: 0;
   box-shadow: inset 0 0 0 1px transparent;
   transition: background-color 0.2s ease, box-shadow 0.25s ease;
@@ -265,14 +268,16 @@ button {
 @media (hover: hover) {
   .field input:not(:focus):hover,
   .field select:not(:focus):hover,
-  .field textarea:not(:focus):hover {
+  .field textarea:not(:focus):hover,
+  .hours-times input:not(:focus):hover {
     background-color: var(--color-field-hover);
   }
 }
 
 .field input:focus,
 .field select:focus,
-.field textarea:focus {
+.field textarea:focus,
+.hours-times input:focus {
   outline: none;
   background-color: var(--color-surface-elevated);
   box-shadow: inset 0 0 0 2px var(--color-primary), 0 0 0 5px color-mix(in srgb, var(--color-primary) 14%, transparent);
@@ -394,6 +399,515 @@ button {
   .choice-mark {
     transition: none;
   }
+}
+
+/* --- Строка из нескольких полей: колонки сами складываются в одну, когда не хватает ширины (никакого горизонтального скролла в окнах) --- */
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 14px;
+}
+
+/* --- Плитки с двумя строками («Сегодня» / «5 дек, сб») --- */
+
+.choice.has-sub {
+  min-height: 54px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.choice-text small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.choice:has(input:checked) .choice-text small {
+  color: color-mix(in srgb, var(--color-primary-dark) 78%, transparent);
+}
+
+.day-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
+}
+
+/* «Показывать на витрине»: шесть коротких вариантов ровной сеткой, выбор виден по заливке (метку-радио прячем, как у дней недели) */
+.lead-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 561px) {
+  .lead-tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.lead-tiles .choice {
+  justify-content: center;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.lead-tiles .choice-mark {
+  display: none;
+}
+
+/* --- «Самовывоз»: день плиткой, время «с — до» и линейка суток --- */
+
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.when-hint {
+  margin-top: -4px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.when-hint b {
+  color: var(--color-text);
+}
+
+.tr {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tr-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.tr-dash {
+  width: 14px;
+  height: 2px;
+  margin-bottom: 21px;
+  border-radius: 1px;
+  background: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+/* Время набрано крупно: это главное число блока. Значок часов убран, поле и так открывается касанием. */
+.field input.tr-time {
+  padding: 8px 10px;
+  min-height: 52px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.field input.tr-time::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.field input.tr-time::-webkit-datetime-edit {
+  padding: 0;
+}
+
+.tr-ruler {
+  position: relative;
+  height: 54px;
+  padding: 0 11px;
+  margin-top: 4px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tr-ruler.is-dragging {
+  cursor: grabbing;
+}
+
+.tr-ruler.is-locked {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* rail — система координат линейки: в процентах от неё стоят полоса окна, часы работы и ручки */
+.tr-rail {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  top: 12px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-field-hover);
+}
+
+.tr-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+.tr-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+  background: var(--color-primary);
+  transition: background-color 0.25s ease;
+}
+
+.tr-span.is-invalid {
+  background: var(--color-ember);
+}
+
+.tr-thumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 32px;
+  translate: -50% -50%;
+  border-radius: 4px 10px 4px 10px;
+  background-color: var(--color-surface-elevated);
+  background-image: linear-gradient(var(--color-primary), var(--color-primary)), linear-gradient(var(--color-primary), var(--color-primary));
+  background-size: 2px 10px, 2px 10px;
+  background-repeat: no-repeat;
+  background-position: calc(50% - 2.5px) 50%, calc(50% + 2.5px) 50%;
+  box-shadow: inset 0 0 0 2px var(--color-primary), 0 5px 12px -3px rgba(18, 16, 13, 0.4);
+  transition: scale 0.2s var(--ease-out), box-shadow 0.2s ease;
+}
+
+.tr-thumb.is-active {
+  z-index: 2;
+  scale: 1.1;
+  box-shadow: inset 0 0 0 2px var(--color-primary), 0 8px 16px -4px rgba(18, 16, 13, 0.5);
+}
+
+.tr-ticks {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  top: 34px;
+  height: 16px;
+}
+
+.tr-ticks span {
+  position: absolute;
+  translate: -50% 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-caption {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.tr-caption strong {
+  color: var(--color-text);
+}
+
+.tr-caption.is-invalid strong {
+  color: var(--color-ember);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-thumb,
+  .tr-span {
+    transition: none;
+  }
+}
+
+/* --- Дни недели: полоса из семи кнопок, как неделя в календаре --- */
+
+.days-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.days-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* самые узкие телефоны: три быстрых набора одним рядом, а не «два плюс один» */
+@media (max-width: 360px) {
+  .days-presets {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+
+  .days-presets .btn {
+    flex: 1 1 auto;
+    padding: 0 8px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}
+
+.btn-secondary[aria-pressed="true"] {
+  --btn-bg: var(--color-primary);
+  --btn-ink: var(--color-on-primary);
+}
+
+.days-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px 12px 4px 12px;
+  background: var(--color-field);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, scale 0.15s ease;
+}
+
+.day.is-weekend {
+  color: var(--color-ember);
+}
+
+@media (hover: hover) {
+  .day:not([aria-pressed="true"]):hover {
+    background: var(--color-field-hover);
+  }
+}
+
+.day[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.day:active {
+  scale: 0.94;
+}
+
+/* --- Часы работы: день, «с — до» в одну строку; примечание («до 02:00 следующего дня», «круглосуточно») — строкой ниже --- */
+
+.hours-list {
+  display: grid;
+  gap: 4px;
+}
+
+.hours-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+}
+
+.hours-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hours-day input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.hours-day.is-weekend {
+  color: var(--color-ember);
+}
+
+.hours-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  max-width: 340px;
+}
+
+.hours-times input {
+  width: 100%;
+  min-width: 0;
+}
+
+.hours-dash {
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--color-text) 28%, transparent);
+}
+
+.hours-note {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: -2px 0 4px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.hours-off {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* телефон: «08:00» и «22:00» не должны упираться в значок часов — на касаниях время набирают колесом, значок ни к чему */
+@media (max-width: 480px) {
+  .hours-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0 6px;
+  }
+
+  .hours-times input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+/* --- Переключатель «Повторять автоматически» --- */
+
+.repeat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.repeat-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.switch-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.switch-row input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: 5px 14px 5px 14px;
+  background: rgba(18, 16, 13, 0.18);
+  transition: background-color 0.25s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px 9px 3px 9px;
+  background: var(--color-surface-elevated);
+  box-shadow: 0 2px 5px rgba(18, 16, 13, 0.3);
+  transition: translate 0.28s var(--ease-out);
+}
+
+.switch-row:has(input:checked) .switch {
+  background: var(--color-primary);
+}
+
+.switch-row:has(input:checked) .switch::after {
+  translate: 18px 0;
+}
+
+.switch-row:has(input:focus-visible) .switch {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.switch-text b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.switch-text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after,
+  .day {
+    transition: none;
+  }
+}
+
+.repeat-summary {
+  padding: 10px 14px;
+  border-radius: 4px 14px 4px 14px;
+  background: var(--color-primary-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.repeat-zone {
+  color: var(--color-text-muted);
+}
+
+.repeat-summary ul {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
 }
 
 /* --- Статусы ---
@@ -730,6 +1244,16 @@ button {
   .modal-close:hover {
     background: color-mix(in srgb, var(--color-text) 6%, transparent);
     color: var(--color-text);
+  }
+}
+@media (max-width: 560px) {
+  .modal-overlay {
+    padding: 8px;
+  }
+  .modal-panel {
+    padding: 22px 18px 20px;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
   }
 }
 @keyframes modal-fade {

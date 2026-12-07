@@ -46,7 +46,7 @@ def new_offer(suffix, **over):
 def get_offer(oid):
     st, d = api("GET", f"/offers/{oid}", token=OT); return d if st == 200 else None
 def listed(oid):
-    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT); return any(o["id"] == oid for o in d["items"])
+    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT); return any(o["id"] == oid for o in d["items"])
 
 try:
     # ---------- API: офферы живут не дольше суток (заведения закрываются, витрина обновляется каждые сутки) ----------
@@ -104,7 +104,7 @@ try:
                  daysOfWeek=[1, 2, 3, 4, 5, 6, 7], pickupStartTime=start.strftime("%H:%M"), pickupEndTime=end.strftime("%H:%M"), publishLeadMinutes=180, timezone="Europe/Moscow", discountMode="FIXED")
     st, s = api("POST", "/offer-schedules", sched, OT); assert st in (200, 201), (st, s); created_schedules.append(s["id"])
     api("POST", "/scheduler/run-schedules", token=admin["accessToken"])
-    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT); auto = [x for x in d["items"] if x["title"] == f"{TAG} шаблон"]; created_offers += [x["id"] for x in auto]
+    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT); auto = [x for x in d["items"] if x["title"] == f"{TAG} шаблон"]; created_offers += [x["id"] for x in auto]
     check("шаблон выложил оффер на сегодня", len(auto) == 1 and auto[0]["scheduleId"] == s["id"], auto)
     if auto:
         day = auto[0]["occurrenceDate"]
@@ -113,7 +113,7 @@ try:
         st, lst = api("GET", f"/offer-schedules?businessId={BID}", token=OT); cur = next(x for x in lst if x["id"] == s["id"])
         check("дата внесена в пропуски шаблона", day in cur["skipDates"], cur["skipDates"])
         api("POST", "/scheduler/run-schedules", token=admin["accessToken"])
-        st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)
+        st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)
         check("повторный запуск автовыкладки НЕ создаёт удалённый оффер заново", not [x for x in d["items"] if x["title"] == f"{TAG} шаблон" and x["occurrenceDate"] == day], [x["occurrenceDate"] for x in d["items"] if x["title"] == f"{TAG} шаблон"])
 
     # ---------- кабинет ----------
@@ -156,7 +156,7 @@ try:
 finally:
     if ui_order: api("PATCH", f"/orders/{ui_order}/cancel", token=admin["accessToken"])  # чтобы тестовый заказ «в работе» не висел у владельца
     for sid in created_schedules: api("DELETE", f"/offer-schedules/{sid}", token=OT)
-    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=OT)
+    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=OT)
     for x in (d["items"] if st == 200 else []):
         if x["title"].startswith(TAG):
             if api("DELETE", f"/offers/{x['id']}", token=OT)[0] == 409:  # с историей заказов удалить нельзя — остаётся в архиве

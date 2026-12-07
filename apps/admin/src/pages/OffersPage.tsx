@@ -14,10 +14,14 @@ import { CATEGORY_LABELS } from "../constants";
 import { computeNetPayout, isInTrial } from "../utils/commission";
 import { foodInfoSuggestions } from "../utils/foodInfo";
 
+const PAGE_SIZE = 50;
+
 export function OffersPage() {
   const business = useBusinessStore((state) => state.business);
   const businessLoading = useBusinessStore((state) => state.loading);
   const [offers, setOffers] = useState<Offer[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [actionNote, setActionNote] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [modalState, setModalState] = useState<{ mode: "create" } | { mode: "edit"; offer: Offer } | null>(null);
@@ -26,12 +30,28 @@ export function OffersPage() {
     if (!business) return;
     setError(null);
     try {
-      const result = await offersApi.list({ businessId: business.id, pageSize: 100 });
+      // Новые и будущие первыми: архив копится годами и не должен вытеснять с первой страницы то, с чем работают сегодня
+      const result = await offersApi.list({ businessId: business.id, pageSize: PAGE_SIZE, order: "desc" });
       setOffers(result.items);
+      setTotal(result.total);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Не удалось загрузить офферы");
     }
   }, [business]);
+
+  const loadMore = async () => {
+    if (!business || !offers) return;
+    setLoadingMore(true);
+    try {
+      const result = await offersApi.list({ businessId: business.id, pageSize: PAGE_SIZE, order: "desc", page: Math.floor(offers.length / PAGE_SIZE) + 1 });
+      setOffers((prev) => [...(prev ?? []), ...result.items.filter((item) => !(prev ?? []).some((known) => known.id === item.id))]);
+      setTotal(result.total);
+    } catch (loadError) {
+      setActionNote({ tone: "error", text: loadError instanceof Error ? loadError.message : "Не удалось загрузить ещё" });
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     void load();
@@ -204,6 +224,13 @@ export function OffersPage() {
               ))}
             </tbody>
           </table>
+          {offers.length < total ? (
+            <div style={{ display: "flex", justifyContent: "center", padding: 12 }}>
+              <button className="btn btn-secondary" onClick={() => void loadMore()} disabled={loadingMore} data-testid="offers-load-more">
+                {loadingMore ? "Загружаем..." : `Показать ещё (${total - offers.length})`}
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
 

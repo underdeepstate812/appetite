@@ -116,7 +116,8 @@ export class OffersService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.offer.findMany({
         where,
-        orderBy: { pickupEnd: "asc" },
+        // id — вторым ключом: у офферов с одинаковым концом порядок между страницами не плавает
+        orderBy: [{ pickupEnd: query.order ?? "asc" }, { id: "asc" }],
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),

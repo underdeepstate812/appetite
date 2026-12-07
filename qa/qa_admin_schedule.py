@@ -44,7 +44,13 @@ base = dict(businessId=BID, category="BAKERY", originalPriceRub=300, baseDiscoun
 start = now_msk + timedelta(hours=2); end = start + timedelta(minutes=90)
 due = dict(daysOfWeek=[1, 2, 3, 4, 5, 6, 7], pickupStartTime=hhmm(start), pickupEndTime=hhmm(end), publishLeadMinutes=180, timezone="Europe/Moscow")
 def offers_titled(title):
-    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=owner["accessToken"]); return [o for o in d["items"] if o["title"] == title]
+    """Все страницы списка: архивные офферы с заказами удалить нельзя, они копятся от прогона к прогону и уезжают за первую сотню."""
+    found, page = [], 1
+    while True:
+        st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&page={page}", token=owner["accessToken"])
+        found += [o for o in d["items"] if o["title"] == title]
+        if page * 100 >= d.get("total", 0) or not d["items"]: return found
+        page += 1
 def run_materializer():
     st, d = api("POST", "/scheduler/run-schedules", token=admin["accessToken"]); return st, d
 
@@ -143,7 +149,8 @@ try:
         check("блок «Повторять автоматически» скрыт, пока не включён", page.locator("#offer-repeat").count() == 1 and not page.locator("#offer-repeat").is_checked() and page.get_by_text("Дни недели").count() == 0)
         title = TAG + " форма"
         page.fill("#title", title); page.fill("#price", "400"); page.fill("#weight", "0.3"); page.fill("#quantity", "3")
-        page.fill("#pickupStart", tomorrow.strftime("%Y-%m-%dT07:00")); page.fill("#pickupEnd", tomorrow.strftime("%Y-%m-%dT10:00"))
+        from qa_pickup import set_window
+        set_window(page, tomorrow.replace(hour=7, minute=0, second=0, microsecond=0, tzinfo=None), tomorrow.replace(hour=10, minute=0, second=0, microsecond=0, tzinfo=None))
         page.fill("#offer-ingredients", "Тесто, сыр"); page.locator("#offer-allergens").click(); page.get_by_role("checkbox", name="Аллергенов нет", exact=True).check(); page.keyboard.press("Escape")
         page.locator("#offer-repeat").check()
         check("после включения — дни недели, «показывать на витрине», предпросмотр", page.get_by_text("Дни недели").count() == 1 and page.locator("#offer-lead").count() == 1 and page.get_by_text("Дальше:").count() >= 1)
@@ -163,7 +170,7 @@ try:
         b.close()
 finally:
     for sid in created_schedules: api("DELETE", f"/offer-schedules/{sid}", token=owner["accessToken"])
-    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100", token=owner["accessToken"])
+    st, d = api("GET", f"/offers?businessId={BID}&pageSize=100&order=desc", token=owner["accessToken"])
     for o in (d["items"] if st == 200 else []):
         if o["title"].startswith(TAG): api("DELETE", f"/offers/{o['id']}", token=owner["accessToken"])
 

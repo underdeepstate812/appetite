@@ -11,6 +11,9 @@ import { CATEGORY_LABELS } from "../constants";
 import { toLocalInput, type FoodInfoState } from "../utils/foodInfo";
 import { LEAD_OPTIONS, browserTimeZone, hoursBetween } from "../utils/schedule";
 import { ChoiceGroup } from "./ChoiceGroup";
+import { FieldAlert } from "./FieldAlert";
+import { TimeRangeField } from "./TimeRangeField";
+import { isClock, minutesOf } from "../utils/pickupWindow";
 import { DiscountRangeAlert } from "./DiscountRangeAlert";
 
 interface ScheduleFormModalProps {
@@ -66,6 +69,16 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reference = useMemo(() => referenceEnd(endTime), [endTime]);
+  // Длина окна по ходу ввода: «до» не позже «с» — конец на следующие сутки (как в самом шаблоне)
+  const windowMinutes = isClock(startTime) && isClock(endTime) ? (minutesOf(endTime) <= minutesOf(startTime) ? minutesOf(endTime) + 24 * 60 : minutesOf(endTime)) - minutesOf(startTime) : null;
+  const windowLengthProblem =
+    windowMinutes === null
+      ? null
+      : windowMinutes < SCHEDULE_RULES.MIN_WINDOW_MINUTES
+        ? `Окно самовывоза не короче ${SCHEDULE_RULES.MIN_WINDOW_MINUTES} минут`
+        : windowMinutes > SCHEDULE_RULES.MAX_WINDOW_HOURS * 60
+          ? `Окно самовывоза не длиннее ${SCHEDULE_RULES.MAX_WINDOW_HOURS} часов`
+          : null;
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -134,7 +147,7 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
           options={Object.values(OfferCategory).map((value) => ({ value, label: CATEGORY_LABELS[value] }))}
         />
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+        <div className="form-row">
           <div className="field">
             <label htmlFor="sch-price">Цена без скидки, ₽</label>
             <input id="sch-price" type="number" min={1} step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} required />
@@ -147,7 +160,7 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
         <DiscountRangeAlert value={discount} />
         <DiscountModeFields idPrefix="sch" mode={mode} onChange={setMode} baseDiscountPercent={Number(discount)} />
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+        <div className="form-row">
           <div className="field">
             <label htmlFor="sch-weight">Вес, кг</label>
             <input id="sch-weight" type="number" min={0.01} step="0.01" value={weightKg} onChange={(event) => setWeightKg(event.target.value)} required />
@@ -159,21 +172,22 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
         </div>
 
         <DayChips idPrefix="sch" value={days} onChange={setDays} />
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
-          <div className="field">
-            <label htmlFor="sch-start">Самовывоз с</label>
-            <input id="sch-start" type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} required />
-          </div>
-          <div className="field">
-            <label htmlFor="sch-end">до</label>
-            <input id="sch-end" type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} required />
-          </div>
-          <ChoiceGroup id="sch-lead" label="На витрине" value={lead} onChange={setLead} options={LEAD_OPTIONS.map((o) => ({ value: o.minutes, label: o.label }))} />
-        </div>
-        <span className="field-hint" style={{ marginTop: -6 }}>
-          Время — по часовому поясу {schedule.timezone}. Если «до» не позже «с» — самовывоз заканчивается на следующие сутки (окно от {SCHEDULE_RULES.MIN_WINDOW_MINUTES} минут до {SCHEDULE_RULES.MAX_WINDOW_HOURS} часов).
+        <TimeRangeField
+          idPrefix="sch"
+          start={startTime}
+          end={endTime}
+          onChange={(nextStart, nextEnd) => {
+            setStartTime(nextStart);
+            setEndTime(nextEnd);
+          }}
+          invalid={!!windowLengthProblem}
+        />
+        <span className="field-hint when-hint">
+          Время — по часовому поясу {schedule.timezone}. Окно от {SCHEDULE_RULES.MIN_WINDOW_MINUTES} минут до {SCHEDULE_RULES.MAX_WINDOW_HOURS} часов.
         </span>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+        {windowLengthProblem ? <FieldAlert role="status">{windowLengthProblem}</FieldAlert> : null}
+        <ChoiceGroup id="sch-lead" className="lead-tiles" label="Показывать на витрине" value={lead} onChange={setLead} options={LEAD_OPTIONS.map((o) => ({ value: o.minutes, label: o.short }))} />
+        <div className="form-row">
           <div className="field">
             <label htmlFor="sch-from">Действует с (необязательно)</label>
             <input id="sch-from" type="date" value={startsOn} onChange={(event) => setStartsOn(event.target.value)} />
@@ -191,10 +205,13 @@ export function ScheduleFormModal({ business, schedule, onClose, onSaved }: Sche
           </span>
         ) : null}
 
-        <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-          <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} style={{ width: 16, height: 16, margin: 0, padding: 0, accentColor: "var(--color-primary)" }} />
-          <span style={{ fontWeight: 600, fontSize: 14 }}>Шаблон включён</span>
-          <span style={{ fontSize: 12.5, color: "var(--color-text-muted)" }}>— выключите, чтобы поставить на паузу ({business.name})</span>
+        <label className="switch-row">
+          <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} />
+          <span className="switch" aria-hidden="true" />
+          <span className="switch-text">
+            <b>Шаблон включён</b>
+            <small>Выключите, чтобы поставить на паузу ({business.name})</small>
+          </span>
         </label>
 
         {error ? (

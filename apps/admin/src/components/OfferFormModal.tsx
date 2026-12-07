@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { DISCOUNT_RULES, DiscountMode, OFFER_WINDOW_RULES, OfferCategory, OfferStatus, offerWindowHoursProblem, requiresFoodInfo, validateOfferWindow, type Business, type Offer } from "@apetite/shared";
+import { DISCOUNT_RULES, DiscountMode, OfferCategory, OfferStatus, requiresFoodInfo, type Business, type Offer } from "@apetite/shared";
 import { Modal } from "./Modal";
 import { OfferPhotoField } from "./OfferPhotoField";
 import { FoodInfoFields, type FoodInfoSuggestion } from "./FoodInfoFields";
@@ -7,13 +7,14 @@ import { foodInfoError, foodInfoFromOffer, foodInfoRequest, type FoodInfoState }
 import { offersApi } from "../api/offers";
 import { offerSchedulesApi } from "../api/offerSchedules";
 import { DiscountModeFields } from "./DiscountModeFields";
-import { dayHoursLabel } from "../utils/hours";
 import { DEFAULT_REPEAT, RepeatFields, repeatError, type RepeatState } from "./RepeatFields";
 import { browserTimeZone, hoursBetween, timeOf } from "../utils/schedule";
 import { ApiError } from "../api/client";
 import { CATEGORY_LABELS } from "../constants";
 import { computeNetPayout, isInTrial } from "../utils/commission";
 import { ChoiceGroup } from "./ChoiceGroup";
+import { PickupWindowField } from "./PickupWindowField";
+import { pickupWindowError } from "../utils/pickupWindow";
 import { DiscountRangeAlert } from "./DiscountRangeAlert";
 
 interface OfferFormModalProps {
@@ -89,29 +90,14 @@ export function OfferFormModal({ business, offer, onClose, onSaved, foodSuggesti
   const discountNum = Number(baseDiscountPercent);
   const displayPrice = priceNum > 0 && discountNum >= 0 ? Math.round(priceNum * (1 - discountNum / 100) * 100) / 100 : null;
   const netPayout = displayPrice !== null ? computeNetPayout(displayPrice, business) : null;
+  const windowProblem = pickupWindowError({ start: pickupStart, end: pickupEnd, isEdit, original: offer, business });
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const start = new Date(pickupStart).getTime();
-    const end = new Date(pickupEnd).getTime();
-    if (end <= start) {
-      setError("Конец окна самовывоза должен быть позже начала");
-      return;
-    }
-    if (!isEdit && end <= Date.now()) {
-      setError("Окно самовывоза уже закончилось — выбери конец в будущем");
-      return;
-    }
-    const windowProblem = validateOfferWindow(start, end, { nowMs: Date.now(), checkHorizon: end > Date.now() });
-    if (windowProblem) {
-      setError(windowProblem);
-      return;
-    }
-    // Часы работы: новый оффер — всегда; правка — только если окно сдвинули (старый оффер за часами можно переименовать).
-    const windowMoved = !isEdit || new Date(pickupStart).getTime() !== new Date(offer.pickupStart).getTime() || end !== new Date(offer.pickupEnd).getTime();
-    const hoursProblem = windowMoved && end > Date.now() ? offerWindowHoursProblem(business.workingHours, business.timezone, start, end) : null;
-    if (hoursProblem) {
-      setError(hoursProblem);
+    // Окно, часы работы и сутки жизни оффера: та же проверка, что показывается под полем «Самовывоз» по ходу ввода.
+    const submitWindowProblem = pickupWindowError({ start: pickupStart, end: pickupEnd, isEdit, original: offer, business });
+    if (submitWindowProblem) {
+      setError(submitWindowProblem);
       return;
     }
     const foodError = foodInfoError(category, foodInfo, pickupEnd);
@@ -240,7 +226,7 @@ export function OfferFormModal({ business, offer, onClose, onSaved, foodSuggesti
           </p>
         ) : null}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+        <div className="form-row">
           <div className="field">
             <label htmlFor="price">Цена без скидки, ₽</label>
             <input
@@ -325,40 +311,20 @@ export function OfferFormModal({ business, offer, onClose, onSaved, foodSuggesti
           ) : null}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          <div className="field">
-            <label htmlFor="pickupStart">Начало самовывоза</label>
-            <input
-              id="pickupStart"
-              type="datetime-local"
-              value={pickupStart}
-              onChange={(event) => setPickupStart(event.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="pickupEnd">Конец самовывоза</label>
-            <input
-              id="pickupEnd"
-              type="datetime-local"
-              value={pickupEnd}
-              onChange={(event) => changePickupEnd(event.target.value)}
-              required
-            />
-          </div>
-        </div>
-        <p style={{ fontSize: 12, color: "var(--color-text-muted)", marginTop: -6 }} data-testid="window-hint">
-          {dayHoursLabel(business.workingHours, business.timezone, new Date(pickupStart).getTime()) ? (
-            <>
-              Часы работы в этот день: <b>{dayHoursLabel(business.workingHours, business.timezone, new Date(pickupStart).getTime())}</b> — самовывоз обязан уложиться в них: заведение закрывается, и предложение заканчивается.{" "}
-            </>
-          ) : null}
-          Окно — до {OFFER_WINDOW_RULES.MAX_WINDOW_HOURS} часов, конец — в течение суток: предложения обновляются каждый день.
-        </p>
-
-        <FoodInfoFields idPrefix="offer" category={category} value={foodInfo} onChange={setFoodInfo} pickupEnd={pickupEnd} suggestions={foodSuggestions} />
+        <PickupWindowField
+          start={pickupStart}
+          end={pickupEnd}
+          onChange={(nextStart, nextEnd) => {
+            setPickupStart(nextStart);
+            changePickupEnd(nextEnd);
+          }}
+          business={business}
+          problem={windowProblem}
+        />
 
         {!isEdit ? <RepeatFields idPrefix="offer" value={repeat} onChange={setRepeat} pickupStart={pickupStart} pickupEnd={pickupEnd} business={business} /> : null}
+
+        <FoodInfoFields idPrefix="offer" category={category} value={foodInfo} onChange={setFoodInfo} pickupEnd={pickupEnd} suggestions={foodSuggestions} />
 
         {isEdit ? (
           <ChoiceGroup

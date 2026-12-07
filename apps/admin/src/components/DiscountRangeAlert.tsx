@@ -1,5 +1,5 @@
 import { DISCOUNT_RULES } from "@apetite/shared";
-import { TriangleAlert } from "lucide-react";
+import { FieldAlert } from "./FieldAlert";
 
 /** Подсказка-предупреждение под полем скидки: показывается сразу, пока владелец печатает, а не только при отправке формы. */
 export function discountRangeProblem(value: string | number): string | null {
@@ -18,10 +18,5 @@ export function discountRangeProblem(value: string | number): string | null {
 export function DiscountRangeAlert({ value }: { value: string | number }) {
   const problem = discountRangeProblem(value);
   if (!problem) return null;
-  return (
-    <p className="field-alert" role="alert" data-testid="discount-range-alert">
-      <TriangleAlert size={16} strokeWidth={2.2} aria-hidden="true" />
-      {problem}
-    </p>
-  );
+  return <FieldAlert testId="discount-range-alert">{problem}</FieldAlert>;
 }

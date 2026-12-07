@@ -3,6 +3,7 @@ import { SCHEDULE_RULES, scheduleHoursProblem, upcomingOccurrences, validateSche
 import { DayChips } from "./DayChips";
 import { LEAD_OPTIONS, browserTimeZone, dateOf, describeDays, formatClock, formatOccurrenceDate, timeOf } from "../utils/schedule";
 import { ChoiceGroup } from "./ChoiceGroup";
+import { FieldAlert } from "./FieldAlert";
 
 export interface RepeatState {
   enabled: boolean;
@@ -45,9 +46,9 @@ export function repeatError(value: RepeatState, pickupStart: string, pickupEnd: 
 }
 
 /**
- * «Повторять автоматически»: дни недели, за сколько до начала выкладывать, до какой даты. Время самовывоза берётся из полей
- * формы, поэтому здесь его не вводят второй раз. Внизу — предпросмотр ближайших выкладок: владелец видит результат, а не
- * абстрактную настройку.
+ * «Повторять автоматически»: переключатель, а под ним дни недели полосой, за сколько до начала выкладывать и до какой даты.
+ * Часы берутся из блока «Самовывоз» выше, второй раз их не вводят. Внизу — предпросмотр ближайших выкладок: владелец видит
+ * результат, а не абстрактную настройку.
  */
 export function RepeatFields({ idPrefix, value, onChange, pickupStart, pickupEnd, business }: RepeatFieldsProps) {
   const timeZone = browserTimeZone();
@@ -62,54 +63,43 @@ export function RepeatFields({ idPrefix, value, onChange, pickupStart, pickupEnd
   }, [value, error, pickupStartTime, pickupEndTime, timeZone, firstDate]);
 
   return (
-    <fieldset style={{ border: "none", borderTop: "1px solid var(--color-hairline)", padding: "10px 0 0", margin: 0, minInlineSize: 0 }}>
-      <legend style={{ fontSize: 13, fontWeight: 700, padding: "0 10px 0 0" }}>Автовыкладка</legend>
-      <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
-        <input
-          id={`${idPrefix}-repeat`}
-          type="checkbox"
-          checked={value.enabled}
-          onChange={(event) => onChange({ ...value, enabled: event.target.checked })}
-          style={{ width: 16, height: 16, margin: "3px 0 0", padding: 0, accentColor: "var(--color-primary)" }}
-        />
-        <span>
-          <span style={{ fontWeight: 700, fontSize: 14 }}>Повторять автоматически</span>
-          <span style={{ display: "block", fontSize: 12.5, color: "var(--color-text-muted)", marginTop: 2 }}>
-            Не нужно каждый день вносить одно и то же: платформа сама выложит эту позицию в выбранные дни с теми же ценой, скидкой, количеством и составом.
-          </span>
+    <div className="repeat" role="group" aria-label="Автовыкладка">
+      <label className="switch-row">
+        <input id={`${idPrefix}-repeat`} type="checkbox" checked={value.enabled} onChange={(event) => onChange({ ...value, enabled: event.target.checked })} />
+        <span className="switch" aria-hidden="true" />
+        <span className="switch-text">
+          <b>Повторять автоматически</b>
+          <small>Платформа сама выложит эту позицию в выбранные дни, в те же часы и с теми же ценой, скидкой, количеством и составом.</small>
         </span>
       </label>
 
       {value.enabled ? (
-        <div className="stack" style={{ gap: 12, marginTop: 12 }}>
+        <div className="repeat-body">
           <DayChips idPrefix={idPrefix} value={value.daysOfWeek} onChange={(daysOfWeek) => onChange({ ...value, daysOfWeek })} />
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
-            <ChoiceGroup
-              id={`${idPrefix}-lead`}
-              label="Показывать на витрине"
-              value={value.publishLeadMinutes}
-              onChange={(publishLeadMinutes) => onChange({ ...value, publishLeadMinutes })}
-              options={LEAD_OPTIONS.map((o) => ({ value: o.minutes, label: o.label }))}
-            />
-            <div className="field">
-              <label htmlFor={`${idPrefix}-ends`}>Повторять до (необязательно)</label>
-              <input id={`${idPrefix}-ends`} type="date" value={value.endsOn} onChange={(event) => onChange({ ...value, endsOn: event.target.value })} />
-            </div>
+          <ChoiceGroup
+            id={`${idPrefix}-lead`}
+            className="lead-tiles"
+            label="Показывать на витрине"
+            value={value.publishLeadMinutes}
+            onChange={(publishLeadMinutes) => onChange({ ...value, publishLeadMinutes })}
+            options={LEAD_OPTIONS.map((o) => ({ value: o.minutes, label: o.short }))}
+          />
+          <div className="field">
+            <label htmlFor={`${idPrefix}-ends`}>Повторять до (необязательно)</label>
+            <input id={`${idPrefix}-ends`} type="date" value={value.endsOn} onChange={(event) => onChange({ ...value, endsOn: event.target.value })} />
           </div>
 
           {error ? (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
+            <FieldAlert>{error}</FieldAlert>
           ) : (
-            <div style={{ fontSize: 13, background: "var(--color-primary-soft)", borderRadius: 10, padding: "8px 12px" }} aria-live="polite">
+            <div className="repeat-summary" aria-live="polite">
               <strong>
                 {describeDays(value.daysOfWeek)}, {pickupStartTime}–{pickupEndTime}
               </strong>
-              <span style={{ color: "var(--color-text-muted)" }}> (по времени {timeZone})</span>
+              <span className="repeat-zone"> (по времени {timeZone})</span>
               {upcoming.length > 0 ? (
-                <ul style={{ margin: "6px 0 0", padding: 0, listStyle: "none", display: "grid", gap: 2, color: "var(--color-text-muted)" }}>
+                <ul>
                   {upcoming.map((o) => (
                     <li key={o.date}>
                       Дальше: {formatOccurrenceDate(o.pickupStart, timeZone)}, {formatClock(o.pickupStart, timeZone)}–{formatClock(o.pickupEnd, timeZone)} · появится на витрине в {formatClock(o.publishAt, timeZone)}
@@ -121,6 +111,6 @@ export function RepeatFields({ idPrefix, value, onChange, pickupStart, pickupEnd
           )}
         </div>
       ) : null}
-    </fieldset>
+    </div>
   );
 }
