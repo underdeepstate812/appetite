@@ -1,26 +1,29 @@
-import { useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Search, CreditCard, ShoppingBag, ArrowRight, ArrowUpRight } from "lucide-react";
 import { PhoneMockup } from "../components/PhoneMockup";
 import { OffersRibbon } from "../components/OffersRibbon";
+import { StepScene, type StepSceneKind } from "../components/StepScene";
 import { useReveal } from "../hooks/useReveal";
 import { useCountUp } from "../hooks/useCountUp";
 
 const STEPS = [
   {
-    icon: Search,
+    scene: "map" as StepSceneKind,
+    sceneLabel: "Карта города с маршрутом до заведения русской кухни, отмеченного на карте",
     title: "Находи рядом",
     text: "Кафе, пекарни, цветочные и магазины города — скидки 25–70% в радиусе пары километров.",
   },
   {
-    icon: CreditCard,
+    scene: "pay" as StepSceneKind,
+    sceneLabel: "Перевод денег с банковской карты покупателя на карту заведения",
     title: "Оплачивай в приложении",
-    text: "Бронируешь и оплачиваешь за секунды — выбор способа оплаты, честная сумма, никаких сюрпризов на кассе.",
+    text: "Бронируешь и оплачиваешь в приложении, способ оплаты выбираешь сам.",
   },
   {
-    icon: ShoppingBag,
+    scene: "pickup" as StepSceneKind,
+    sceneLabel: "Готовый заказ в пакете и QR-код для получения на кассе",
     title: "Забирай за 1–3 часа",
-    text: "Показываешь QR или называешь код на кассе — и забираешь то, что выбрал, тёплым и свежим.",
+    text: "Показываешь QR или называешь код на кассе и забираешь заказ.",
   },
 ];
 
@@ -36,6 +39,14 @@ const FAQ = [
   {
     q: "В каких городах работает Appetite?",
     a: "Пилот идёт в Санкт-Петербурге. Список заведений и категорий расширяется постепенно.",
+  },
+  {
+    q: "Как Appetite зарабатывает на заказах?",
+    a: "Мы — агрегатор на агентской схеме: принимаем оплату от покупателя в приложении, удерживаем с заведения агентское вознаграждение 25% от суммы продаж через Платформу (без учёта НДС), а оставшиеся 75% перечисляем заведению.",
+  },
+  {
+    q: "Сколько стоит подключить заведение к Appetite?",
+    a: "На старте — ничего: первые 20–30 дней подключение бесплатное, комиссия не удерживается. Нет платы за регистрацию и ежемесячных платежей — если продаж не было, начислений тоже нет. Выплаты заведению — автоматически, не позднее 5 числа следующего месяца.",
   },
 ];
 
@@ -59,7 +70,6 @@ export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const heroRef = useReveal<HTMLDivElement>(() => setHeroInView(true));
   const phoneRef = useReveal<HTMLDivElement>();
-  const stepsRef = useReveal<HTMLDivElement>();
   const businessRef = useReveal<HTMLDivElement>();
   const faqRef = useReveal<HTMLDivElement>();
 
@@ -67,10 +77,9 @@ export function LandingPage() {
 
   return (
     <>
-      <section style={heroStyle}>
+      <section style={heroStyle} className="hero-section">
         <div className="container" style={heroInnerStyle}>
           <div ref={heroRef} className="reveal" style={{ maxWidth: 560 }}>
-            <span className="stamp">Бета · Санкт-Петербург</span>
             <h1 style={h1Style}>
               Вкусная еда рядом —<br />
               со скидкой до{" "}
@@ -78,17 +87,16 @@ export function LandingPage() {
             </h1>
             <p style={{ fontSize: 18, color: "var(--color-ink-muted)", lineHeight: 1.6, marginTop: 20 }}>
               Кафе, рестораны и магазины города — со скидкой 25–70% на позиции дня.
-              Бронируешь в приложении, забираешь самовывозом за 1–3 часа.
+              Бронируешь и оплачиваешь на сайте или в приложении, забираешь самовывозом за 1–3 часа.
             </p>
-            <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap" }}>
+            <div className="hero-cta">
               <Link
-                to="/register"
+                to="/home#map"
                 className="btn btn-primary"
                 onMouseMove={magneticMove}
                 onMouseLeave={magneticLeave}
               >
-                Начать бесплатно
-                <ArrowRight size={17} strokeWidth={2.4} className="btn-arrow" aria-hidden="true" />
+                Открыть карту
               </Link>
               <a
                 href="#how"
@@ -97,13 +105,13 @@ export function LandingPage() {
                 onMouseLeave={magneticLeave}
               >
                 Как это работает
-                <ArrowUpRight size={17} strokeWidth={2.4} className="btn-arrow" aria-hidden="true" />
               </a>
             </div>
-            <div style={{ display: "flex", gap: 32, marginTop: 48 }}>
-              <Stat value="25–70%" label="скидка на витрине" />
-              <Stat value="1–3 ч" label="окно самовывоза" />
-              <Stat countTo={4} active={heroInView} label="категории: еда, выпечка, цветы, продукты" />
+            <div className={`hero-stats${heroInView ? " is-drawn" : ""}`}>
+              {/* Шкала под цифрой нарисована самими данными: диапазон скидки на линейке 0–100%, окно самовывоза на линейке 0–4 ч, четыре категории четырьмя делениями. */}
+              <Stat value="25–70%" label="скидка на витрине" scale={<RangeScale from={0.25} to={0.7} />} />
+              <Stat value="1–3 ч" label="окно самовывоза" scale={<RangeScale from={0.25} to={0.75} />} />
+              <Stat countTo={4} active={heroInView} label="категории: еда, выпечка, цветы, продукты" scale={<SlotScale count={4} />} />
             </div>
           </div>
 
@@ -117,30 +125,19 @@ export function LandingPage() {
 
       <section id="how" style={{ padding: "96px 0" }}>
         <div className="container">
-          <SectionHeading eyebrow="Как это работает" title="Три шага до вкусной скидки" />
-          {/* Не карточная сетка, а маршрут — тот же язык, что и у карты в PhoneMockup:
-              три остановки соединены линией, которая "прокладывается" при появлении
-              секции, будто приложение только что построило путь до скидки. */}
-          <div ref={stepsRef} className="reveal how-route">
-            <div className="route-track" aria-hidden="true">
-              <span className="route-track-fill" />
-            </div>
+          <SectionHeading title="Три шага до вкусной скидки" />
+          {/* Три карточки вместо маршрута — тот же материал бренда (сигнатурная форма угла,
+              приглушённый тил-градиент в "фото"-зоне, как у офферов в ленте), но без лишнего
+              иллюстративного шума. Средняя карточка чуть приподнята (margin, не transform —
+              не спорит с её же въездом при скролле) ради лёгкой асимметрии: три одинаковых
+              прямоугольника в ряд читались бы шаблонно, сдвиг делает композицию живой,
+              оставаясь при этом внутри одной простой грид-сетки. Каждая карточка следит за
+              собственным появлением в кадре (свой useReveal), а не общий для всех триггер —
+              на мобильном (карточки друг под другом) это реально по одной "приезжают" по мере
+              скролла, а не все разом. */}
+          <div className="how-steps">
             {STEPS.map((step, index) => (
-              <div key={step.title} className="route-stop">
-                <div className="route-node-wrap">
-                  <div className="route-node">
-                    <step.icon size={26} strokeWidth={2} color="var(--color-primary)" aria-hidden="true" />
-                  </div>
-                  <span className="route-node-number">{String(index + 1).padStart(2, "0")}</span>
-                </div>
-                <div className="route-stop-body">
-                  <p className="eyebrow" style={{ marginBottom: 6 }}>
-                    Шаг {index + 1}
-                  </p>
-                  <h3 style={{ fontSize: 19, marginBottom: 8 }}>{step.title}</h3>
-                  <p style={{ fontSize: 14.5, color: "var(--color-ink-muted)", lineHeight: 1.6 }}>{step.text}</p>
-                </div>
-              </div>
+              <StepCard key={step.title} step={step} index={index} />
             ))}
           </div>
         </div>
@@ -150,12 +147,9 @@ export function LandingPage() {
         <div className="container">
           <div ref={businessRef} className="reveal" style={businessCardStyle}>
             <div style={{ maxWidth: 480 }}>
-              <span className="stamp" style={{ background: "rgba(255,253,249,0.12)", color: "var(--color-background)" }}>
-                Для бизнеса
-              </span>
-              <h2 style={{ fontSize: "clamp(26px, 3.4vw, 34px)", color: "var(--color-background)", marginTop: 18 }}>
+              <h2 style={{ fontSize: "clamp(26px, 3.4vw, 34px)", color: "var(--on-panel)" }}>
                 Привлекай новых гостей{" "}
-                <span style={{ fontStyle: "italic", color: "var(--color-primary-soft)" }}>скидками 25–70%</span>
+                <span style={{ fontStyle: "italic", color: "var(--on-panel-accent)" }}>скидками 25–70%</span>
               </h2>
               <p style={{ color: "rgba(255,253,249,0.68)", marginTop: 14, lineHeight: 1.6, fontSize: 15 }}>
                 Панель бизнеса — офферы, заказы и аналитика в реальном времени. Скидка
@@ -164,7 +158,7 @@ export function LandingPage() {
               <Link
                 to="/for-business"
                 className="btn btn-secondary"
-                style={{ marginTop: 24, background: "var(--color-background)" }}
+                style={{ marginTop: 24, backgroundColor: "var(--color-background)" }}
                 onMouseMove={magneticMove}
                 onMouseLeave={magneticLeave}
               >
@@ -177,7 +171,7 @@ export function LandingPage() {
 
       <section id="faq" style={{ padding: "0 0 96px" }}>
         <div className="container" style={{ maxWidth: 720 }}>
-          <SectionHeading eyebrow="Вопросы" title="Если что-то осталось непонятным" />
+          <SectionHeading title="Если что-то осталось непонятным" />
           <div ref={faqRef} className="reveal faq-list" style={faqListStyle}>
             {FAQ.map((item, index) => {
               const isOpen = openFaq === index;
@@ -192,7 +186,6 @@ export function LandingPage() {
                     aria-controls={panelId}
                     onClick={() => setOpenFaq(isOpen ? null : index)}
                   >
-                    <span style={faqIndexStyle}>{String(index + 1).padStart(2, "0")}</span>
                     {item.q}
                     <span className="faq-chevron" aria-hidden="true" style={{ marginLeft: "auto", fontFamily: "var(--font-display)" }}>
                       +
@@ -200,7 +193,7 @@ export function LandingPage() {
                   </button>
                   <div className="faq-panel" id={panelId} role="region">
                     <div className="faq-panel-inner">
-                      <p style={{ marginTop: 10, marginLeft: 40, color: "var(--color-ink-muted)", lineHeight: 1.6, fontSize: 14 }}>
+                      <p style={{ marginTop: 10, color: "var(--color-ink-muted)", lineHeight: 1.6, fontSize: 14 }}>
                         {item.a}
                       </p>
                     </div>
@@ -250,28 +243,78 @@ function Stat({
   label,
   countTo,
   active,
+  scale,
 }: {
   value?: string;
   label: string;
   countTo?: number;
   active?: boolean;
+  scale: ReactNode;
 }) {
   const animated = useCountUp(countTo ?? 0, Boolean(active && countTo !== undefined));
 
   return (
-    <div>
-      <p style={statValueStyle}>{countTo !== undefined ? animated : value}</p>
-      <p style={{ fontSize: 13, color: "var(--color-ink-muted)" }}>{label}</p>
+    <div className="hero-stat">
+      <p className="hero-stat-value">{countTo !== undefined ? animated : value}</p>
+      {scale}
+      <p className="hero-stat-label">{label}</p>
     </div>
   );
 }
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+/** Линейка с пятью делениями и отрезком диапазона: from и to — доли от 0 до 1. Чисто графика, скринридеру её не читаем. */
+function RangeScale({ from, to }: { from: number; to: number }) {
+  return (
+    <span className="stat-ruler" aria-hidden="true" style={{ "--from": from, "--to": to } as CSSProperties}>
+      <span className="stat-ruler-range" />
+    </span>
+  );
+}
+
+/** Ряд одинаковых делений: каждое соответствует одной категории и заполняется по очереди. */
+function SlotScale({ count }: { count: number }) {
+  return (
+    <span className="stat-slots" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <i key={index} style={{ "--k": index } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+function SectionHeading({ title }: { title: string }) {
   return (
     <div style={{ textAlign: "center", marginBottom: 48 }}>
-      <span className="eyebrow">{eyebrow.toUpperCase()}</span>
-      <h2 style={{ fontSize: "clamp(26px, 3.4vw, 36px)", marginTop: 10 }}>{title}</h2>
+      <h2 style={{ fontSize: "clamp(26px, 3.4vw, 36px)" }}>{title}</h2>
     </div>
+  );
+}
+
+/**
+ * Своя точка входа в scroll-reveal на каждую карточку (а не общий наблюдатель на
+ * весь блок) — карточки реально появляются одна за другой по мере скролла, а не
+ * вспыхивают все разом, как только верх секции коснулся вьюпорта.
+ */
+function StepCard({
+  step,
+  index,
+}: {
+  step: { scene: StepSceneKind; sceneLabel: string; title: string; text: string };
+  index: number;
+}) {
+  const cardRef = useReveal<HTMLElement>();
+
+  return (
+    <article ref={cardRef} className="step-card">
+      <div className="step-card-frame">
+        <StepScene kind={step.scene} index={index} label={step.sceneLabel} />
+      </div>
+      <h3 style={{ fontSize: 19, marginBottom: 8 }}>
+        <span className="sr-only">Шаг {index + 1}. </span>
+        {step.title}
+      </h3>
+      <p style={{ fontSize: 14.5, color: "var(--color-ink-muted)", lineHeight: 1.6 }}>{step.text}</p>
+    </article>
   );
 }
 
@@ -294,7 +337,7 @@ const h1Style: CSSProperties = {
   fontSize: "clamp(34px, 5vw, 54px)",
   fontWeight: 700,
   lineHeight: 1.1,
-  marginTop: 22,
+  marginTop: 0,
   letterSpacing: "-0.01em",
   color: "var(--color-ink)",
 };
@@ -309,7 +352,7 @@ const phoneWrapStyle: CSSProperties = {
 const businessCardStyle: CSSProperties = {
   position: "relative",
   overflow: "hidden",
-  background: "var(--color-ink)",
+  background: "var(--panel-dark)",
   borderRadius: "var(--radius-lg)",
   padding: "56px 40px",
 };
@@ -335,16 +378,3 @@ const faqSummaryStyle: CSSProperties = {
   listStyle: "none",
 };
 
-const faqIndexStyle: CSSProperties = {
-  fontFamily: "var(--font-body)",
-  fontSize: 13,
-  fontWeight: 700,
-  color: "var(--color-primary)",
-};
-
-const statValueStyle: CSSProperties = {
-  fontFamily: "var(--font-display)",
-  fontSize: 24,
-  fontWeight: 700,
-  color: "var(--color-primary)",
-};
